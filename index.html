@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Lantern Post</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#efe5cf" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14181b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="./assets/icon.svg">
 
 <!-- ======================================================================
      CONFIG — paste your two Supabase values here, then deploy this file.
@@ -152,6 +156,7 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
   const app = document.getElementById("app");
   const tabbar = document.getElementById("tabbar");
   const tabrow = document.getElementById("tabrow");
+  app.addEventListener("click",e=>{ if(e.target.closest(".dm-back")){ tab="account"; renderTab(); } });
   const configured = SUPABASE_URL.indexOf("YOUR-PROJECT")===-1 && SUPABASE_ANON.indexOf("YOUR-")===-1;
 
   const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -161,6 +166,10 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
   const toLocalInput = iso => { const d = iso?new Date(iso):new Date(); const p=n=>String(n).padStart(2,"0");
     return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes()); };
   const fromLocalInput = v => v ? new Date(v).toISOString() : null;
+
+  if("serviceWorker" in navigator){
+    window.addEventListener("load",()=>{ navigator.serviceWorker.register("./sw.js").catch(()=>{}); });
+  }
 
   if(!window.supabase || !window.supabase.createClient){
     app.innerHTML='<div class="notice">Couldn\'t load the Supabase library. Check your connection and reload.</div>'; return;
@@ -190,21 +199,37 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
     buildTabs(); tabbar.classList.remove("hidden"); tab="post"; renderTab();
   }
 
-  /* ---------- tabs (DM tabs only for role=dm) ---------- */
+  /* ---------- tabs ---------- */
   function buildTabs(){
-    const tabs = [["post","✉ Post"]];
-    if(profile.role==="dm") tabs.push(["compose","✒ Compose"],["adventures","⚔ One-shots"],["codes","⚷ Codes"]);
-    tabs.push(["account","☾ Account"]);
+    const tabs = [["post","✉ Post"],["map","❖ Map"],["chronicle","❧ Chronicle"],["heroes","⚔ Heroes"],["account","☾ Account"]];
     tabrow.innerHTML = tabs.map(([k,l])=>`<button data-tab="${k}">${l}</button>`).join("");
     Array.from(tabrow.querySelectorAll("button")).forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; renderTab(); });
   }
   function renderTab(){
     Array.from(tabrow.querySelectorAll("button")).forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
     if(tab==="post") renderInbox();
+    else if(tab==="map") renderMap();
+    else if(tab==="chronicle") renderChronicle();
+    else if(tab==="heroes") renderHeroes();
     else if(tab==="compose") renderCompose();
     else if(tab==="adventures") renderAdventures();
     else if(tab==="codes") renderCodes();
     else renderAccount();
+  }
+
+  /* ---------- map / chronicle / heroes ---------- */
+  function renderMap(){
+    app.innerHTML=`<div class="topbar"><div><p class="eyebrow">Calderra</p><h2>The realm</h2></div>
+      <a class="back" href="./map/" target="_blank" rel="noopener" style="flex:0 0 auto">Open full map ↗</a></div>
+      <iframe src="./map/" title="The Calderra map" style="width:100%;flex:1 1 auto;min-height:60vh;border:1px solid var(--line);border-radius:8px;background:var(--table)"></iframe>`;
+  }
+  function renderChronicle(){
+    app.innerHTML=`<div class="topbar"><div><p class="eyebrow">The Lantern Post</p><h2>Chronicle</h2></div></div>
+      <div class="card"><p class="muted" style="margin:0">The record of one-shots played — who answered the call, and which heroes they brought — will be gathered here. Coming soon.</p></div>`;
+  }
+  function renderHeroes(){
+    app.innerHTML=`<div class="topbar"><div><p class="eyebrow">The Lantern Post</p><h2>Heroes</h2></div></div>
+      <div class="card"><p class="muted" style="margin:0">Your roster of champions — their stats, spells and story — will live here. Coming soon.</p></div>`;
   }
 
   /* ---------- auth ---------- */
@@ -370,7 +395,8 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
     app.innerHTML='<div class="spin"></div>';
     const members=(await sb.from("profiles").select("id,display_name,role").order("display_name")).data||[];
     const advs=(await sb.from("adventures").select("id,number,title,status").order("number")).data||[];
-    app.innerHTML=`<div class="topbar"><div><p class="eyebrow">Dungeon Master</p><h2>Compose a summons</h2></div></div>
+    app.innerHTML=`<button class="back dm-back">← Account</button>
+      <div class="topbar"><div><p class="eyebrow">Dungeon Master</p><h2>Compose a summons</h2></div></div>
       <div class="card">
         <label>One-shot (optional)</label>
         <select id="co-adv"><option value="">— none —</option>
@@ -447,7 +473,8 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
   async function renderAdventures(){
     app.innerHTML='<div class="spin"></div>';
     const advs=(await sb.from("adventures").select("*").order("number")).data||[];
-    app.innerHTML=`<div class="topbar"><div><p class="eyebrow">Dungeon Master</p><h2>One-shots</h2></div>
+    app.innerHTML=`<button class="back dm-back">← Account</button>
+      <div class="topbar"><div><p class="eyebrow">Dungeon Master</p><h2>One-shots</h2></div>
       <button class="ghost" id="adv-new">+ New</button></div>
       ${advs.length?advs.map(a=>`<button class="adv-item ${a.status}" data-id="${a.id}">
         <span class="adv-n">${a.number}</span>
@@ -543,7 +570,8 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
     app.innerHTML='<div class="spin"></div>';
     const codes=(await sb.from("invites").select("*").order("code")).data||[];
     const members=(await sb.from("profiles").select("id,display_name,role").order("display_name")).data||[];
-    app.innerHTML=`<div class="topbar"><div><p class="eyebrow">Dungeon Master</p><h2>Players &amp; codes</h2></div></div>
+    app.innerHTML=`<button class="back dm-back">← Account</button>
+      <div class="topbar"><div><p class="eyebrow">Dungeon Master</p><h2>Players &amp; codes</h2></div></div>
       <div class="card">
         <p class="sec">Mint a join code</p>
         <label>Label (optional — who it's for)</label><input id="ci-label" type="text" placeholder="e.g. Tomas">
@@ -608,10 +636,22 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
 
   /* ---------- account ---------- */
   function renderAccount(){
+    const dm = profile.role==="dm" ? `<div class="card"><p class="sec">Dungeon Master</p>
+      <div class="row" style="flex-direction:column;gap:8px">
+        <button id="dm-compose">✒ Compose a summons</button>
+        <button id="dm-adv">⚔ One-shots</button>
+        <button id="dm-codes">⚷ Players &amp; codes</button>
+      </div></div>` : "";
     app.innerHTML=`<div class="topbar"><div><p class="eyebrow">The Lantern Post</p><h2>Account</h2></div></div>
       <div class="card"><p style="margin:0 0 4px"><b>${esc(profile.display_name)}</b></p>
       <p class="muted" style="margin:0">${esc(me.email)} · ${profile.role==="dm"?"Dungeon Master":"Player"}</p></div>
+      ${dm}
       <button class="ghost" id="out" style="width:100%">Sign out</button>`;
+    if(profile.role==="dm"){
+      document.getElementById("dm-compose").onclick=()=>{ tab="compose"; renderTab(); };
+      document.getElementById("dm-adv").onclick=()=>{ tab="adventures"; renderTab(); };
+      document.getElementById("dm-codes").onclick=()=>{ tab="codes"; renderTab(); };
+    }
     document.getElementById("out").onclick=()=>sb.auth.signOut();
   }
 

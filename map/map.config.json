@@ -1,0 +1,31 @@
+{
+  "_comment": "Map-only settings. image: null draws the built-in map; otherwise a no-label image in map/assets/ with its pixel size in imageSize. Pins and labels are percentages of the image (x across, y down).",
+  "image": "assets/calderra.png",
+  "imageSize": { "width": 1024, "height": 572 },
+  "showRegionLabels": true,
+  "pins": {
+    "festival-of-the-accord": { "x": 38.0, "y": 52.0 },
+    "harrows-ford": { "x": 44.4, "y": 27.5 },
+    "black-gull": { "x": 91.5, "y": 55.5 },
+    "millhaven-harvest": { "x": 33.5, "y": 58.0 },
+    "feast-of-banners": { "x": 57.5, "y": 57.0 },
+    "regents-vault": { "x": 50.0, "y": 42.0 },
+    "dragon-of-kharag": { "x": 75.5, "y": 25.0 },
+    "pretenders-mask": { "x": 14.5, "y": 50.0 },
+    "the-forging": { "x": 79.5, "y": 18.0 },
+    "council-of-banners": { "x": 60.5, "y": 44.5 }
+  },
+  "regionLabels": [
+    { "text": "The March of Thorns", "x": 42.0, "y": 13.0, "size": 20 },
+    { "text": "Ironspine", "x": 69.0, "y": 41.0, "size": 20 },
+    { "text": "Greenhollow", "x": 30.0, "y": 31.5, "size": 20 },
+    { "text": "Shires", "x": 30.0, "y": 35.0, "size": 16 },
+    { "text": "Solace", "x": 55.5, "y": 54.0, "size": 16 },
+    { "text": "The Heartlands", "x": 47.0, "y": 63.0, "size": 18 },
+    { "text": "Saltreach", "x": 80.0, "y": 64.0, "size": 18 },
+    { "text": "Coast", "x": 80.0, "y": 67.5, "size": 15 },
+    { "text": "The Gilded Delta", "x": 72.0, "y": 90.0, "size": 20 },
+    { "text": "Ashen", "x": 16.0, "y": 31.0, "size": 18 },
+    { "text": "Frontier", "x": 16.0, "y": 34.5, "size": 18 }
+  ]
+}
