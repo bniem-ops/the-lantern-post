@@ -46,7 +46,6 @@ h2{font-family:var(--font-display);font-weight:400;font-size:1.5rem;margin:0 0 6
 .hidden{display:none!important}
 a{color:var(--blue)}
 
-/* buttons + inputs */
 button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--ink);
   background:var(--surface);color:var(--ink);padding:10px 16px;transition:.15s}
 button:hover{background:var(--ink);color:var(--surface)}
@@ -63,21 +62,23 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
 textarea{resize:vertical;min-height:84px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>*{flex:1}
+.inline{display:flex;align-items:center;gap:8px;margin:6px 0}
+.inline input[type=checkbox],.inline input[type=radio]{width:auto}
+.inline label{margin:0}
 
 .card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;margin:0 0 14px}
 .notice{background:color-mix(in srgb,var(--bad) 14%,transparent);border:1px solid var(--bad);
   color:var(--ink);border-radius:8px;padding:12px 14px;margin:0 0 14px;font-size:.92rem}
 .ok{color:var(--good);font-size:.9rem;margin-top:8px}
 .err{color:var(--bad);font-size:.9rem;margin-top:8px}
+.sec{font-family:var(--font-sc);letter-spacing:.06em;color:var(--gold);font-size:.9rem;margin:0 0 4px}
 
-/* auth */
 .center{flex:1;display:flex;flex-direction:column;justify-content:center}
 .tabs{display:flex;gap:6px;margin:14px 0}
 .tabs button{flex:1;border-color:var(--line);color:var(--muted)}
 .tabs button.on{background:var(--paper);border-color:var(--gold);color:var(--gold)}
 .tabs button.on:hover{background:var(--paper);color:var(--gold)}
 
-/* inbox */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}
 .next{background:var(--paper);border:1px solid var(--paper-edge);border-radius:8px;
   padding:10px 14px;margin:0 0 14px;color:var(--ink)}
@@ -94,7 +95,6 @@ textarea{resize:vertical;min-height:84px}
 .li-meta{font-size:.82rem;color:var(--muted);margin-top:2px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--seal);display:inline-block;margin-left:6px;vertical-align:middle}
 
-/* letter */
 .back{background:none;border:0;color:var(--muted);padding:6px 0;margin:0 0 6px}
 .back:hover{background:none;color:var(--ink)}
 .parchment{background:var(--paper);border:1px solid var(--paper-edge);border-radius:8px;padding:20px}
@@ -107,11 +107,33 @@ textarea{resize:vertical;min-height:84px}
 .rsvp button.on[data-v="maybe"]{background:var(--gold);border-color:var(--gold);color:#1a1205}
 .rsvp button.on[data-v="no"]{background:var(--bad);border-color:var(--bad);color:#fff}
 
+/* dm: recipients + per-person questions + rosters */
+.recip{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.recip:last-child{border-bottom:0}
+.recip input[type=checkbox]{width:auto}
+.recip .name{flex:1}
+.pill{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);
+  border:1px solid var(--line);border-radius:20px;padding:1px 8px}
+.qrow{margin:8px 0}
+.qrow .qn{font-family:var(--font-sc);font-size:.8rem;color:var(--muted);margin-bottom:2px}
+.adv-item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;
+  background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 8px}
+.adv-item:hover{border-color:var(--gold);background:var(--surface);color:var(--ink)}
+.adv-n{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--muted);color:var(--muted);
+  display:grid;place-items:center;font-weight:700;font-size:.82rem}
+.adv-item.announced .adv-n{border-color:var(--gold);color:var(--gold)}
+.adv-item.played .adv-n{background:var(--blue);border-color:var(--blue);color:#fff}
+.badge{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);
+  border-radius:4px;padding:1px 7px;color:var(--muted)}
+.roster{width:100%;border-collapse:collapse;font-size:.92rem}
+.roster td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.roster .r-yes{color:var(--good)} .roster .r-no{color:var(--bad)} .roster .r-maybe{color:var(--gold)}
+
 footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);
   padding:8px env(safe-area-inset-right) calc(8px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
 .tabbar{max-width:460px;margin:0 auto;display:flex}
 .tabbar button{flex:1;border:0;background:none;color:var(--muted);font-family:var(--font-sc);
-  letter-spacing:.04em;font-size:.9rem;padding:8px}
+  letter-spacing:.04em;font-size:.86rem;padding:8px 4px}
 .tabbar button:hover{background:none;color:var(--ink)}
 .tabbar button.on{color:var(--gold)}
 .spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--gold);
@@ -120,16 +142,8 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
 </style>
 </head>
 <body>
-<div class="app" id="app">
-  <div class="spin"></div>
-</div>
-
-<footer id="tabbar" class="hidden">
-  <div class="tabbar">
-    <button data-tab="post" class="on">✉ Post</button>
-    <button data-tab="account">☾ Account</button>
-  </div>
-</footer>
+<div class="app" id="app"><div class="spin"></div></div>
+<footer id="tabbar" class="hidden"><div class="tabbar" id="tabrow"></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -137,314 +151,382 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
   "use strict";
   const app = document.getElementById("app");
   const tabbar = document.getElementById("tabbar");
-  const configured = SUPABASE_URL.indexOf("YOUR-PROJECT") === -1 && SUPABASE_ANON.indexOf("YOUR-") === -1;
+  const tabrow = document.getElementById("tabrow");
+  const configured = SUPABASE_URL.indexOf("YOUR-PROJECT")===-1 && SUPABASE_ANON.indexOf("YOUR-")===-1;
 
   const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const fmtDate = s => { if(!s) return ""; const d=new Date(s);
     return d.toLocaleDateString(undefined,{month:"short",day:"numeric"})+" · "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}); };
+  // ISO -> value for <input type=datetime-local> in local time
+  const toLocalInput = iso => { const d = iso?new Date(iso):new Date(); const p=n=>String(n).padStart(2,"0");
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes()); };
+  const fromLocalInput = v => v ? new Date(v).toISOString() : null;
 
   if(!window.supabase || !window.supabase.createClient){
-    app.innerHTML = '<div class="notice">Couldn\'t load the Supabase library. Check your internet connection and reload.</div>';
-    return;
+    app.innerHTML='<div class="notice">Couldn\'t load the Supabase library. Check your connection and reload.</div>'; return;
   }
   if(!configured){
-    app.innerHTML = '<div class="center"><p class="eyebrow">The Order of the Dawn Lantern</p><h1>The Lantern Post</h1>'+
-      '<div class="notice" style="margin-top:16px">This copy isn\'t connected yet. Open the file and paste your Supabase <b>Project URL</b> and <b>publishable key</b> into the CONFIG block at the top, then redeploy.</div></div>';
-    return;
+    app.innerHTML='<div class="center"><p class="eyebrow">The Order of the Dawn Lantern</p><h1>The Lantern Post</h1>'+
+      '<div class="notice" style="margin-top:16px">This copy isn\'t connected yet. Paste your Supabase <b>Project URL</b> and <b>publishable key</b> into the CONFIG block at the top of the file, then redeploy.</div></div>'; return;
   }
 
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
-  let me = null;      // { id }
-  let profile = null; // { id, display_name, role }
-  let tab = "post";
+  let me=null, profile=null, tab="post";
 
-  /* ---------- boot ---------- */
   init();
   async function init(){
     const { data:{ session } } = await sb.auth.getSession();
     if(!session){ renderAuth(); return; }
-    me = session.user;
-    await loadProfile();
+    me = session.user; await loadProfile();
   }
-  sb.auth.onAuthStateChange((_e, session)=>{
-    if(!session){ me=null; profile=null; tabbar.classList.add("hidden"); renderAuth(); }
-  });
+  sb.auth.onAuthStateChange((_e,session)=>{ if(!session){ me=null;profile=null;tabbar.classList.add("hidden");renderAuth(); }});
 
   async function loadProfile(){
-    app.innerHTML = '<div class="spin"></div>';
-    const { data, error } = await sb.from("profiles").select("*").eq("id", me.id).maybeSingle();
+    app.innerHTML='<div class="spin"></div>';
+    const { data, error } = await sb.from("profiles").select("*").eq("id",me.id).maybeSingle();
     if(error){ renderError(error.message); return; }
     profile = data;
-    if(!profile){ renderClaim(); return; }   // signed in but hasn't used a code yet
-    tabbar.classList.remove("hidden");
-    renderTab();
+    if(!profile){ renderClaim(); return; }
+    buildTabs(); tabbar.classList.remove("hidden"); tab="post"; renderTab();
   }
 
-  /* ---------- auth screen ---------- */
-  let authMode = "signin";
+  /* ---------- tabs (DM tabs only for role=dm) ---------- */
+  function buildTabs(){
+    const tabs = [["post","✉ Post"]];
+    if(profile.role==="dm") tabs.push(["compose","✒ Compose"],["adventures","⚔ One-shots"]);
+    tabs.push(["account","☾ Account"]);
+    tabrow.innerHTML = tabs.map(([k,l])=>`<button data-tab="${k}">${l}</button>`).join("");
+    Array.from(tabrow.querySelectorAll("button")).forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; renderTab(); });
+  }
+  function renderTab(){
+    Array.from(tabrow.querySelectorAll("button")).forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+    if(tab==="post") renderInbox();
+    else if(tab==="compose") renderCompose();
+    else if(tab==="adventures") renderAdventures();
+    else renderAccount();
+  }
+
+  /* ---------- auth ---------- */
+  let authMode="signin";
   function renderAuth(){
     tabbar.classList.add("hidden");
-    app.innerHTML = `
-      <div class="center">
-        <p class="eyebrow">The Order of the Dawn Lantern</p>
-        <h1>The Lantern Post</h1>
-        <p class="muted">Your summons await, champion.</p>
-        <div class="tabs">
-          <button id="t-signin" class="${authMode==="signin"?"on":""}">Sign in</button>
-          <button id="t-join" class="${authMode==="join"?"on":""}">Join</button>
-        </div>
-        <div id="auth-form"></div>
-      </div>`;
-    document.getElementById("t-signin").onclick = ()=>{ authMode="signin"; renderAuth(); };
-    document.getElementById("t-join").onclick = ()=>{ authMode="join"; renderAuth(); };
-    document.getElementById("auth-form").innerHTML = authMode==="signin" ? signinForm() : joinForm();
+    app.innerHTML=`<div class="center"><p class="eyebrow">The Order of the Dawn Lantern</p><h1>The Lantern Post</h1>
+      <p class="muted">Your summons await, champion.</p>
+      <div class="tabs"><button id="t-signin" class="${authMode==="signin"?"on":""}">Sign in</button>
+      <button id="t-join" class="${authMode==="join"?"on":""}">Join</button></div>
+      <div id="auth-form"></div></div>`;
+    document.getElementById("t-signin").onclick=()=>{authMode="signin";renderAuth();};
+    document.getElementById("t-join").onclick=()=>{authMode="join";renderAuth();};
+    document.getElementById("auth-form").innerHTML = authMode==="signin"?signinForm():joinForm();
     if(authMode==="signin") wireSignin(); else wireJoin();
   }
-  function signinForm(){
-    return `<div class="card">
-      <label>Email</label><input id="s-email" type="email" autocomplete="email">
-      <label>Password</label><input id="s-pass" type="password" autocomplete="current-password">
-      <div style="margin-top:14px"><button class="primary" id="s-go" style="width:100%">Sign in</button></div>
-      <div id="s-msg"></div>
-    </div>`;
-  }
-  function joinForm(){
-    return `<div class="card">
-      <label>Your name (as the table knows you)</label><input id="j-name" type="text" autocomplete="name">
-      <label>Email</label><input id="j-email" type="email" autocomplete="email">
-      <label>Password</label><input id="j-pass" type="password" autocomplete="new-password">
-      <label>Join code</label><input id="j-code" type="text" autocomplete="off" placeholder="LANTERN-XXXX">
-      <div style="margin-top:14px"><button class="primary" id="j-go" style="width:100%">Take up the lantern</button></div>
-      <div id="j-msg"></div>
-    </div>`;
-  }
+  function signinForm(){ return `<div class="card">
+    <label>Email</label><input id="s-email" type="email" autocomplete="email">
+    <label>Password</label><input id="s-pass" type="password" autocomplete="current-password">
+    <div style="margin-top:14px"><button class="primary" id="s-go" style="width:100%">Sign in</button></div>
+    <div id="s-msg"></div></div>`; }
+  function joinForm(){ return `<div class="card">
+    <label>Your name (as the table knows you)</label><input id="j-name" type="text" autocomplete="name">
+    <label>Email</label><input id="j-email" type="email" autocomplete="email">
+    <label>Password</label><input id="j-pass" type="password" autocomplete="new-password">
+    <label>Join code</label><input id="j-code" type="text" autocomplete="off" placeholder="LANTERN-XXXX">
+    <div style="margin-top:14px"><button class="primary" id="j-go" style="width:100%">Take up the lantern</button></div>
+    <div id="j-msg"></div></div>`; }
   function wireSignin(){
     const go=document.getElementById("s-go"), msg=document.getElementById("s-msg");
-    go.onclick = async ()=>{
+    go.onclick=async()=>{
       const email=document.getElementById("s-email").value.trim().toLowerCase();
       const password=document.getElementById("s-pass").value;
       if(!email||!password){ msg.innerHTML='<p class="err">Enter your email and password.</p>'; return; }
-      go.disabled=true; msg.innerHTML='';
-      const { error } = await sb.auth.signInWithPassword({ email, password });
+      go.disabled=true; msg.innerHTML="";
+      const { error }=await sb.auth.signInWithPassword({email,password});
       if(error){ go.disabled=false; msg.innerHTML=`<p class="err">${esc(error.message)}</p>`; return; }
-      const { data:{ session } } = await sb.auth.getSession();
-      me = session.user; await loadProfile();
+      const { data:{ session } }=await sb.auth.getSession(); me=session.user; await loadProfile();
     };
   }
   function wireJoin(){
     const go=document.getElementById("j-go"), msg=document.getElementById("j-msg");
-    go.onclick = async ()=>{
+    go.onclick=async()=>{
       const name=document.getElementById("j-name").value.trim();
       const email=document.getElementById("j-email").value.trim().toLowerCase();
       const password=document.getElementById("j-pass").value;
       const code=document.getElementById("j-code").value.trim();
       if(!name||!email||!password||!code){ msg.innerHTML='<p class="err">Fill in every field.</p>'; return; }
       go.disabled=true; msg.innerHTML='<p class="muted">Sealing your letter…</p>';
-      let { data, error } = await sb.auth.signUp({ email, password });
+      let { error }=await sb.auth.signUp({email,password});
       if(error && /already/i.test(error.message)){
-        // account exists — sign in, then claim with the code
-        const r = await sb.auth.signInWithPassword({ email, password });
-        if(r.error){ go.disabled=false; msg.innerHTML=`<p class="err">That email is taken. If it's yours, use Sign in.</p>`; return; }
+        const r=await sb.auth.signInWithPassword({email,password});
+        if(r.error){ go.disabled=false; msg.innerHTML='<p class="err">That email is taken. If it\'s yours, use Sign in.</p>'; return; }
       } else if(error){ go.disabled=false; msg.innerHTML=`<p class="err">${esc(error.message)}</p>`; return; }
-      const { data:{ session } } = await sb.auth.getSession();
+      const { data:{ session } }=await sb.auth.getSession();
       if(!session){ go.disabled=false; msg.innerHTML='<p class="err">Check your email to confirm, then come back and sign in.</p>'; return; }
-      me = session.user;
-      const claim = await sb.rpc("claim_invite", { p_code: code, p_display_name: name });
-      if(claim.error || claim.data !== true){
-        msg.innerHTML='<p class="err">That join code wasn\'t accepted. Check it with your DM.</p>'; go.disabled=false; return;
-      }
+      me=session.user;
+      const claim=await sb.rpc("claim_invite",{p_code:code,p_display_name:name});
+      if(claim.error||claim.data!==true){ msg.innerHTML='<p class="err">That join code wasn\'t accepted. Check it with your DM.</p>'; go.disabled=false; return; }
       await loadProfile();
     };
   }
 
-  /* ---------- claim gate (signed in, no profile) ---------- */
+  /* ---------- claim gate ---------- */
   function renderClaim(){
     tabbar.classList.add("hidden");
-    app.innerHTML = `
-      <div class="center">
-        <p class="eyebrow">One more step</p>
-        <h1>Enter your code</h1>
-        <p class="muted">You're signed in, but you haven't joined a table yet.</p>
-        <div class="card">
-          <label>Your name</label><input id="c-name" type="text">
-          <label>Join code</label><input id="c-code" type="text" placeholder="LANTERN-XXXX">
-          <div style="margin-top:14px"><button class="primary" id="c-go" style="width:100%">Join</button></div>
-          <div id="c-msg"></div>
-        </div>
-        <button class="ghost" id="c-out" style="width:100%">Sign out</button>
-      </div>`;
-    document.getElementById("c-out").onclick = ()=>sb.auth.signOut();
+    app.innerHTML=`<div class="center"><p class="eyebrow">One more step</p><h1>Enter your code</h1>
+      <p class="muted">You're signed in, but you haven't joined a table yet.</p>
+      <div class="card"><label>Your name</label><input id="c-name" type="text">
+      <label>Join code</label><input id="c-code" type="text" placeholder="LANTERN-XXXX">
+      <div style="margin-top:14px"><button class="primary" id="c-go" style="width:100%">Join</button></div>
+      <div id="c-msg"></div></div>
+      <button class="ghost" id="c-out" style="width:100%">Sign out</button></div>`;
+    document.getElementById("c-out").onclick=()=>sb.auth.signOut();
     const go=document.getElementById("c-go"), msg=document.getElementById("c-msg");
-    go.onclick = async ()=>{
+    go.onclick=async()=>{
       const name=document.getElementById("c-name").value.trim();
       const code=document.getElementById("c-code").value.trim();
       if(!name||!code){ msg.innerHTML='<p class="err">Enter your name and code.</p>'; return; }
       go.disabled=true;
-      const claim = await sb.rpc("claim_invite", { p_code: code, p_display_name: name });
-      if(claim.error || claim.data !== true){
-        msg.innerHTML='<p class="err">That code wasn\'t accepted.</p>'; go.disabled=false; return;
-      }
+      const claim=await sb.rpc("claim_invite",{p_code:code,p_display_name:name});
+      if(claim.error||claim.data!==true){ msg.innerHTML='<p class="err">That code wasn\'t accepted.</p>'; go.disabled=false; return; }
       await loadProfile();
     };
   }
 
-  /* ---------- tabs ---------- */
-  Array.from(tabbar.querySelectorAll("button")).forEach(b=>{
-    b.onclick = ()=>{ tab=b.dataset.tab; renderTab(); };
-  });
-  function renderTab(){
-    Array.from(tabbar.querySelectorAll("button")).forEach(b=>b.classList.toggle("on", b.dataset.tab===tab));
-    if(tab==="post") renderInbox();
-    else renderAccount();
-  }
-
   /* ---------- inbox ---------- */
   async function renderInbox(){
-    app.innerHTML = '<div class="spin"></div>';
-    const { data:letters, error } = await sb.from("letters")
-      .select("id,subject,sender_name,deliver_at,opened_at,adventure_id")
-      .order("deliver_at",{ascending:false});
+    app.innerHTML='<div class="spin"></div>';
+    const { data:letters, error }=await sb.from("letters")
+      .select("id,subject,sender_name,deliver_at,opened_at,adventure_id").order("deliver_at",{ascending:false});
     if(error){ renderError(error.message); return; }
-
-    // next game: the soonest scheduled adventure
-    let nextHtml = "";
-    const { data:adv } = await sb.from("adventures")
-      .select("title,scheduled_at").eq("status","announced")
+    let nextHtml="";
+    const { data:adv }=await sb.from("adventures").select("title,scheduled_at").eq("status","announced")
       .not("scheduled_at","is",null).order("scheduled_at",{ascending:true}).limit(1);
-    if(adv && adv.length){
-      nextHtml = `<div class="next"><b>Next game</b> · ${esc(adv[0].title)} — ${esc(fmtDate(adv[0].scheduled_at))}</div>`;
-    }
-
+    if(adv&&adv.length) nextHtml=`<div class="next"><b>Next game</b> · ${esc(adv[0].title)} — ${esc(fmtDate(adv[0].scheduled_at))}</div>`;
     let list;
-    if(!letters.length){
-      list = '<p class="muted" style="margin-top:30px;text-align:center">No letters yet. The Order will write when you\'re needed.</p>';
-    } else {
-      list = letters.map(l=>{
-        const unopened = !l.opened_at;
-        return `<button class="letter-item ${unopened?"unopened":""}" data-id="${l.id}">
-          <span class="seal ${unopened?"":"open"}">${unopened?"✦":"◦"}</span>
-          <span style="flex:1;min-width:0">
-            <span class="li-sub">${esc(l.subject)}${unopened?'<span class="dot"></span>':""}</span>
-            <span class="li-meta">${esc(l.sender_name)} · ${esc(fmtDate(l.deliver_at))}</span>
-          </span>
-        </button>`;
-      }).join("");
-    }
-    app.innerHTML = `
-      <div class="topbar"><div><p class="eyebrow">The Lantern Post</p><h2>Your letters</h2></div></div>
-      ${nextHtml}${list}`;
-    Array.from(app.querySelectorAll(".letter-item")).forEach(b=>{
-      b.onclick = ()=>openLetter(b.dataset.id);
-    });
+    if(!letters.length){ list='<p class="muted" style="margin-top:30px;text-align:center">No letters yet. The Order will write when you\'re needed.</p>'; }
+    else list=letters.map(l=>{ const u=!l.opened_at; return `<button class="letter-item ${u?"unopened":""}" data-id="${l.id}">
+      <span class="seal ${u?"":"open"}">${u?"✦":"◦"}</span>
+      <span style="flex:1;min-width:0"><span class="li-sub">${esc(l.subject)}${u?'<span class="dot"></span>':""}</span>
+      <span class="li-meta">${esc(l.sender_name)} · ${esc(fmtDate(l.deliver_at))}</span></span></button>`; }).join("");
+    app.innerHTML=`<div class="topbar"><div><p class="eyebrow">The Lantern Post</p><h2>Your letters</h2></div></div>${nextHtml}${list}`;
+    Array.from(app.querySelectorAll(".letter-item")).forEach(b=>b.onclick=()=>openLetter(b.dataset.id));
   }
 
   /* ---------- letter ---------- */
   async function openLetter(id){
-    app.innerHTML = '<div class="spin"></div>';
-    await sb.rpc("open_letter", { p_letter: id });   // marks opened_at
-    const { data:l, error } = await sb.from("letters").select("*").eq("id",id).maybeSingle();
+    app.innerHTML='<div class="spin"></div>';
+    await sb.rpc("open_letter",{p_letter:id});
+    const { data:l, error }=await sb.from("letters").select("*").eq("id",id).maybeSingle();
     if(error||!l){ renderError(error?error.message:"Letter not found."); return; }
-
-    // existing reply
-    const { data:rep } = await sb.from("letter_replies").select("body").eq("letter_id",id).maybeSingle();
-    // adventure + my signup, for RSVP
-    let adv=null, signup=null, chars=[];
+    const { data:rep }=await sb.from("letter_replies").select("body").eq("letter_id",id).maybeSingle();
+    let adv=null,signup=null,chars=[];
     if(l.adventure_id){
-      const a = await sb.from("adventures").select("title,status,scheduled_at").eq("id",l.adventure_id).maybeSingle();
-      adv = a.data;
-      const s = await sb.from("signups").select("rsvp,character_id").eq("adventure_id",l.adventure_id).eq("player_id",me.id).maybeSingle();
-      signup = s.data;
-      const c = await sb.from("characters").select("id,name,class,level").eq("owner_id",me.id).eq("status","active").order("name");
-      chars = c.data||[];
+      adv=(await sb.from("adventures").select("title,status").eq("id",l.adventure_id).maybeSingle()).data;
+      signup=(await sb.from("signups").select("rsvp,character_id").eq("adventure_id",l.adventure_id).eq("player_id",me.id).maybeSingle()).data;
+      chars=(await sb.from("characters").select("id,name,class,level").eq("owner_id",me.id).eq("status","active").order("name")).data||[];
     }
-
-    const rsvpBlock = (adv && adv.status==="announced" && signup) ? `
-      <div class="card">
-        <label>Will you answer the call?</label>
-        <div class="rsvp" id="rsvp">
-          ${["yes","maybe","no"].map(v=>`<button data-v="${v}" class="${signup.rsvp===v?"on":""}">${v[0].toUpperCase()+v.slice(1)}</button>`).join("")}
-        </div>
-        ${chars.length?`<label>Bring which hero?</label>
-          <select id="pc"><option value="">— choose —</option>
-          ${chars.map(c=>`<option value="${c.id}" ${signup.character_id===c.id?"selected":""}>${esc(c.name)} (${esc(c.class)} ${c.level})</option>`).join("")}
-          </select>`:""}
-        <div id="rsvp-msg"></div>
-      </div>` : (l.adventure_id && signup===null ? "" : "");
-
-    const questionBlock = l.question ? `
-      <div class="card">
-        <p class="from">A question for you</p>
-        <p class="question">${esc(l.question)}</p>
-        <textarea id="reply" placeholder="Your answer…">${esc(rep?rep.body:"")}</textarea>
-        <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
-          <button class="primary" id="reply-go">${rep?"Update answer":"Send answer"}</button>
-          <span id="reply-msg"></span>
-        </div>
-      </div>` : "";
-
-    app.innerHTML = `
-      <button class="back" id="back">← All letters</button>
-      <div class="parchment">
-        <p class="from">${esc(l.sender_name)}</p>
-        <h2>${esc(l.subject)}</h2>
-        <p class="muted" style="font-size:.82rem;margin:0">${esc(fmtDate(l.deliver_at))}</p>
-        <div class="body-text">${esc(l.body)}</div>
-      </div>
-      ${rsvpBlock}
-      ${questionBlock}`;
-
-    document.getElementById("back").onclick = renderInbox;
-
+    const rsvpBlock=(adv&&adv.status==="announced"&&signup)?`<div class="card">
+      <label>Will you answer the call?</label>
+      <div class="rsvp" id="rsvp">${["yes","maybe","no"].map(v=>`<button data-v="${v}" class="${signup.rsvp===v?"on":""}">${v[0].toUpperCase()+v.slice(1)}</button>`).join("")}</div>
+      ${chars.length?`<label>Bring which hero?</label><select id="pc"><option value="">— choose —</option>
+        ${chars.map(c=>`<option value="${c.id}" ${signup.character_id===c.id?"selected":""}>${esc(c.name)} (${esc(c.class)} ${c.level})</option>`).join("")}</select>`:""}
+      <div id="rsvp-msg"></div></div>`:"";
+    const questionBlock=l.question?`<div class="card"><p class="from">A question for you</p>
+      <p class="question">${esc(l.question)}</p>
+      <textarea id="reply" placeholder="Your answer…">${esc(rep?rep.body:"")}</textarea>
+      <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
+      <button class="primary" id="reply-go">${rep?"Update answer":"Send answer"}</button><span id="reply-msg"></span></div></div>`:"";
+    app.innerHTML=`<button class="back" id="back">← All letters</button>
+      <div class="parchment"><p class="from">${esc(l.sender_name)}</p><h2>${esc(l.subject)}</h2>
+      <p class="muted" style="font-size:.82rem;margin:0">${esc(fmtDate(l.deliver_at))}</p>
+      <div class="body-text">${esc(l.body)}</div></div>${rsvpBlock}${questionBlock}`;
+    document.getElementById("back").onclick=renderInbox;
     const reply=document.getElementById("reply-go");
-    if(reply){
-      reply.onclick = async ()=>{
-        const body=document.getElementById("reply").value.trim();
-        const msg=document.getElementById("reply-msg");
-        if(!body){ msg.innerHTML='<span class="err">Write something first.</span>'; return; }
-        reply.disabled=true;
-        const { error } = await sb.from("letter_replies").upsert({ letter_id:id, body });
-        reply.disabled=false;
-        msg.innerHTML = error ? `<span class="err">${esc(error.message)}</span>` : '<span class="ok">Sent ✓</span>';
-      };
-    }
-
+    if(reply) reply.onclick=async()=>{
+      const body=document.getElementById("reply").value.trim(), msg=document.getElementById("reply-msg");
+      if(!body){ msg.innerHTML='<span class="err">Write something first.</span>'; return; }
+      reply.disabled=true;
+      const { error }=await sb.from("letter_replies").upsert({letter_id:id,body});
+      reply.disabled=false;
+      msg.innerHTML=error?`<span class="err">${esc(error.message)}</span>`:'<span class="ok">Sent ✓</span>';
+    };
     const rsvp=document.getElementById("rsvp");
     if(rsvp){
-      Array.from(rsvp.querySelectorAll("button")).forEach(btn=>{
-        btn.onclick = async ()=>{
-          const v=btn.dataset.v;
-          const pcEl=document.getElementById("pc");
-          const pc=pcEl?pcEl.value||null:null;
-          const msg=document.getElementById("rsvp-msg");
-          const { error } = await sb.rpc("set_rsvp", { p_adventure:l.adventure_id, p_rsvp:v, p_character:pc });
-          if(error){ msg.innerHTML=`<span class="err">${esc(error.message)}</span>`; return; }
-          Array.from(rsvp.querySelectorAll("button")).forEach(b=>b.classList.toggle("on", b===btn));
-          msg.innerHTML='<span class="ok">Noted ✓</span>';
-        };
+      Array.from(rsvp.querySelectorAll("button")).forEach(btn=>btn.onclick=async()=>{
+        const pcEl=document.getElementById("pc"), pc=pcEl?pcEl.value||null:null, msg=document.getElementById("rsvp-msg");
+        const { error }=await sb.rpc("set_rsvp",{p_adventure:l.adventure_id,p_rsvp:btn.dataset.v,p_character:pc});
+        if(error){ msg.innerHTML=`<span class="err">${esc(error.message)}</span>`; return; }
+        Array.from(rsvp.querySelectorAll("button")).forEach(b=>b.classList.toggle("on",b===btn));
+        msg.innerHTML='<span class="ok">Noted ✓</span>';
       });
       const pcEl=document.getElementById("pc");
-      if(pcEl) pcEl.onchange = async ()=>{
-        const on=rsvp.querySelector("button.on");
-        if(!on) return;  // pick an answer first
-        await sb.rpc("set_rsvp", { p_adventure:l.adventure_id, p_rsvp:on.dataset.v, p_character:pcEl.value||null });
-        document.getElementById("rsvp-msg").innerHTML='<span class="ok">Noted ✓</span>';
-      };
+      if(pcEl) pcEl.onchange=async()=>{ const on=rsvp.querySelector("button.on"); if(!on) return;
+        await sb.rpc("set_rsvp",{p_adventure:l.adventure_id,p_rsvp:on.dataset.v,p_character:pcEl.value||null});
+        document.getElementById("rsvp-msg").innerHTML='<span class="ok">Noted ✓</span>'; };
     }
+  }
+
+  /* ========== DM: COMPOSE ========== */
+  async function renderCompose(){
+    app.innerHTML='<div class="spin"></div>';
+    const members=(await sb.from("profiles").select("id,display_name,role").order("display_name")).data||[];
+    const advs=(await sb.from("adventures").select("id,number,title,status").order("number")).data||[];
+    app.innerHTML=`<div class="topbar"><div><p class="eyebrow">Dungeon Master</p><h2>Compose a summons</h2></div></div>
+      <div class="card">
+        <label>One-shot (optional)</label>
+        <select id="co-adv"><option value="">— none —</option>
+          ${advs.map(a=>`<option value="${a.id}">#${a.number} ${esc(a.title)} (${a.status})</option>`).join("")}</select>
+        <div class="inline" id="co-signup-wrap" style="display:none"><input type="checkbox" id="co-signup" checked><label>Also sign recipients up for this one-shot</label></div>
+
+        <label>From</label><input id="co-sender" type="text" value="Ser Maren Aldwyn">
+        <label>Subject</label><input id="co-subject" type="text" placeholder="A summons to…">
+        <label>Letter</label><textarea id="co-body" placeholder="The Order writes…"></textarea>
+
+        <label>Deliver</label>
+        <div class="inline"><input type="radio" name="co-when" id="co-now" value="now" checked><label for="co-now">Now</label>
+          <input type="radio" name="co-when" id="co-later" value="later" style="margin-left:14px"><label for="co-later">At a time</label></div>
+        <input id="co-time" type="datetime-local" class="hidden" value="${toLocalInput(null)}">
+
+        <label>Recipients</label>
+        <div id="co-recips">${members.map(m=>`<div class="recip">
+          <input type="checkbox" class="co-r" value="${m.id}" data-name="${esc(m.display_name)}" ${m.role==="player"?"checked":""}>
+          <span class="name">${esc(m.display_name)}</span><span class="pill">${m.role}</span></div>`).join("")||'<p class="muted">No members yet.</p>'}</div>
+
+        <div id="co-questions"></div>
+
+        <div style="margin-top:14px"><button class="primary" id="co-go" style="width:100%">Send summons</button></div>
+        <div id="co-msg"></div>
+      </div>`;
+
+    const advSel=document.getElementById("co-adv"), signupWrap=document.getElementById("co-signup-wrap");
+    advSel.onchange=()=>{ signupWrap.style.display = advSel.value?"flex":"none"; };
+    const timeEl=document.getElementById("co-time");
+    document.getElementById("co-now").onchange=()=>timeEl.classList.add("hidden");
+    document.getElementById("co-later").onchange=()=>timeEl.classList.remove("hidden");
+
+    const qbox=document.getElementById("co-questions");
+    function renderQuestions(){
+      const checked=Array.from(app.querySelectorAll(".co-r:checked"));
+      qbox.innerHTML = checked.length?`<label>A question for each (optional — use it at the table)</label>`+
+        checked.map(c=>`<div class="qrow"><div class="qn">${esc(c.dataset.name)}</div>
+          <input type="text" class="co-q" data-for="${c.value}" placeholder="What do you owe, and to whom?"></div>`).join(""):"";
+    }
+    Array.from(app.querySelectorAll(".co-r")).forEach(c=>c.onchange=renderQuestions);
+    renderQuestions();
+
+    document.getElementById("co-go").onclick=async()=>{
+      const go=document.getElementById("co-go"), msg=document.getElementById("co-msg");
+      const adventure_id=advSel.value||null;
+      const sender_name=document.getElementById("co-sender").value.trim()||"The Order of the Dawn Lantern";
+      const subject=document.getElementById("co-subject").value.trim();
+      const body=document.getElementById("co-body").value.trim();
+      const when=document.querySelector("input[name=co-when]:checked").value;
+      const deliver_at = when==="now" ? new Date().toISOString() : fromLocalInput(timeEl.value);
+      const checked=Array.from(app.querySelectorAll(".co-r:checked"));
+      if(!subject||!body){ msg.innerHTML='<p class="err">Add a subject and a letter.</p>'; return; }
+      if(!checked.length){ msg.innerHTML='<p class="err">Pick at least one recipient.</p>'; return; }
+      if(when==="later" && !deliver_at){ msg.innerHTML='<p class="err">Choose a delivery time.</p>'; return; }
+      const qFor={}; Array.from(app.querySelectorAll(".co-q")).forEach(q=>{ const v=q.value.trim(); if(v) qFor[q.dataset.for]=v; });
+      const rows=checked.map(c=>({ recipient_id:c.value, adventure_id, kind:"summons", sender_name,
+        subject, body, question:qFor[c.value]||null, deliver_at }));
+      go.disabled=true; msg.innerHTML='<p class="muted">Sealing…</p>';
+      const ins=await sb.from("letters").insert(rows);
+      if(ins.error){ go.disabled=false; msg.innerHTML=`<p class="err">${esc(ins.error.message)}</p>`; return; }
+      if(adventure_id && document.getElementById("co-signup").checked){
+        const su=checked.map(c=>({adventure_id,player_id:c.value}));
+        await sb.from("signups").upsert(su,{onConflict:"adventure_id,player_id",ignoreDuplicates:true});
+      }
+      go.disabled=false;
+      const word = when==="now" ? "delivered" : "scheduled for "+fmtDate(deliver_at);
+      msg.innerHTML=`<p class="ok">${rows.length} summons ${esc(word)} ✓</p>`;
+      document.getElementById("co-subject").value=""; document.getElementById("co-body").value="";
+      renderQuestions();
+    };
+  }
+
+  /* ========== DM: ONE-SHOTS ========== */
+  async function renderAdventures(){
+    app.innerHTML='<div class="spin"></div>';
+    const advs=(await sb.from("adventures").select("*").order("number")).data||[];
+    app.innerHTML=`<div class="topbar"><div><p class="eyebrow">Dungeon Master</p><h2>One-shots</h2></div>
+      <button class="ghost" id="adv-new">+ New</button></div>
+      ${advs.length?advs.map(a=>`<button class="adv-item ${a.status}" data-id="${a.id}">
+        <span class="adv-n">${a.number}</span>
+        <span style="flex:1;min-width:0"><span class="li-sub">${esc(a.title)}</span>
+        <span class="li-meta">${esc(a.region||"")}${a.scheduled_at?" · "+esc(fmtDate(a.scheduled_at)):""}</span></span>
+        <span class="badge">${a.status}</span></button>`).join(""):'<p class="muted">No one-shots yet. Tap + New.</p>'}`;
+    document.getElementById("adv-new").onclick=async()=>{
+      const next=advs.length?Math.max.apply(null,advs.map(a=>a.number))+1:1;
+      const { data, error }=await sb.from("adventures").insert({number:next,title:"New one-shot",act:"I",level:4,region:""}).select().maybeSingle();
+      if(error){ renderError(error.message); return; }
+      editAdventure(data.id);
+    };
+    Array.from(app.querySelectorAll(".adv-item")).forEach(b=>b.onclick=()=>editAdventure(b.dataset.id));
+  }
+
+  async function editAdventure(id){
+    app.innerHTML='<div class="spin"></div>';
+    const a=(await sb.from("adventures").select("*").eq("id",id).maybeSingle()).data;
+    if(!a){ renderError("One-shot not found."); return; }
+    const call=(await sb.from("adventure_calls").select("*").eq("adventure_id",id).maybeSingle()).data;
+    const roster=(await sb.from("signups").select("rsvp,attended,player_id,character_id,profiles(display_name),characters(name,class)").eq("adventure_id",id)).data||[];
+
+    const rosterHtml = roster.length?`<table class="roster"><tbody>${roster.map(r=>{
+      const nm=r.profiles?r.profiles.display_name:"—", pc=r.characters?`${r.characters.name} (${r.characters.class})`:"—";
+      return `<tr><td>${esc(nm)}</td><td class="r-${r.rsvp}">${esc(r.rsvp)}</td><td class="muted">${esc(pc)}</td></tr>`;
+    }).join("")}</tbody></table>`:'<p class="muted">No signups yet. They\'re added when you send a summons linked to this one-shot.</p>';
+
+    app.innerHTML=`<button class="back" id="back">← All one-shots</button>
+      <div class="card">
+        <p class="sec">One-shot #${a.number}</p>
+        <label>Title</label><input id="a-title" value="${esc(a.title)}">
+        <div class="row"><div><label>Region</label><input id="a-region" value="${esc(a.region||"")}"></div>
+          <div><label>Level</label><input id="a-level" type="number" value="${a.level||4}"></div></div>
+        <label>Status</label>
+        <select id="a-status">${["planned","announced","played"].map(s=>`<option value="${s}" ${a.status===s?"selected":""}>${s}</option>`).join("")}</select>
+        <label>Scheduled for</label><input id="a-when" type="datetime-local" value="${a.scheduled_at?toLocalInput(a.scheduled_at):""}">
+        <label>Public record (shown after it's played)</label><textarea id="a-record">${esc(a.public_record||"")}</textarea>
+        <div style="margin-top:12px"><button class="primary" id="a-save">Save</button> <span id="a-msg"></span></div>
+      </div>
+      <div class="card">
+        <p class="sec">The call (teaser)</p>
+        <textarea id="a-cold" placeholder="The garrison left a week ago…">${esc(call?call.cold_open:"")}</textarea>
+        <div class="inline"><input type="checkbox" id="a-released" ${call&&call.released_at?"checked":""}><label>Released to players</label></div>
+        <div style="margin-top:8px"><button class="ghost" id="a-callsave">Save teaser</button> <span id="a-callmsg"></span></div>
+      </div>
+      <div class="card"><p class="sec">Who's coming</p>${rosterHtml}</div>`;
+
+    document.getElementById("back").onclick=renderAdventures;
+    document.getElementById("a-save").onclick=async()=>{
+      const msg=document.getElementById("a-msg");
+      const upd={ title:document.getElementById("a-title").value.trim(),
+        region:document.getElementById("a-region").value.trim(),
+        level:+document.getElementById("a-level").value||1,
+        status:document.getElementById("a-status").value,
+        scheduled_at:fromLocalInput(document.getElementById("a-when").value),
+        public_record:document.getElementById("a-record").value.trim()||null };
+      const { error }=await sb.from("adventures").update(upd).eq("id",id);
+      msg.innerHTML=error?`<span class="err">${esc(error.message)}</span>`:'<span class="ok">Saved ✓</span>';
+    };
+    document.getElementById("a-callsave").onclick=async()=>{
+      const msg=document.getElementById("a-callmsg");
+      const cold=document.getElementById("a-cold").value.trim();
+      const released=document.getElementById("a-released").checked;
+      if(!cold){ msg.innerHTML='<span class="err">Write the teaser first.</span>'; return; }
+      const { error }=await sb.from("adventure_calls").upsert({adventure_id:id,cold_open:cold,
+        released_at: released ? (call&&call.released_at?call.released_at:new Date().toISOString()) : null});
+      msg.innerHTML=error?`<span class="err">${esc(error.message)}</span>`:'<span class="ok">Saved ✓</span>';
+    };
   }
 
   /* ---------- account ---------- */
   function renderAccount(){
-    app.innerHTML = `
-      <div class="topbar"><div><p class="eyebrow">The Lantern Post</p><h2>Account</h2></div></div>
-      <div class="card">
-        <p style="margin:0 0 4px"><b>${esc(profile.display_name)}</b></p>
-        <p class="muted" style="margin:0">${esc(me.email)} · ${profile.role==="dm"?"Dungeon Master":"Player"}</p>
-      </div>
+    app.innerHTML=`<div class="topbar"><div><p class="eyebrow">The Lantern Post</p><h2>Account</h2></div></div>
+      <div class="card"><p style="margin:0 0 4px"><b>${esc(profile.display_name)}</b></p>
+      <p class="muted" style="margin:0">${esc(me.email)} · ${profile.role==="dm"?"Dungeon Master":"Player"}</p></div>
       <button class="ghost" id="out" style="width:100%">Sign out</button>`;
-    document.getElementById("out").onclick = ()=>sb.auth.signOut();
+    document.getElementById("out").onclick=()=>sb.auth.signOut();
   }
 
-  function renderError(m){ app.innerHTML = `<div class="notice">${esc(m)}</div><button class="ghost" id="r" style="width:100%">Reload</button>`;
+  function renderError(m){ app.innerHTML=`<div class="notice">${esc(m)}</div><button class="ghost" id="r" style="width:100%">Reload</button>`;
     document.getElementById("r").onclick=()=>location.reload(); }
 })();
 </script>
