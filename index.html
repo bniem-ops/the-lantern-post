@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Lantern Post</title>
+
+<!-- ======================================================================
+     CONFIG — paste your two Supabase values here, then deploy this file.
+     Project Settings > API:  Project URL  and  Publishable (anon) key.
+     The publishable key is safe in the browser. Never paste the secret key.
+     ====================================================================== -->
+<script>
+  const SUPABASE_URL  = "https://yaohhlvdaqxoyfclplpu.supabase.co";
+  const SUPABASE_ANON = "sb_publishable_XcUXS9Gm_EH_gHkIIQRgAA_x9sGiywa";
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+
+<style>
+:root{
+  --table:#e7eaea; --surface:#f6f7f5; --paper:#efe5cf; --paper-edge:#d9ccad;
+  --ink:#22282b; --muted:#5d676b; --line:#c6cdcd; --gold:#9c6a12; --blue:#2c4b7d;
+  --good:#2f7a4a; --bad:#a8352c; --seal:#8d2f28;
+  --font-display:"IM Fell English","Palatino Linotype",Palatino,Georgia,serif;
+  --font-sc:"IM Fell English SC","Palatino Linotype",Palatino,Georgia,serif;
+  --font-body:"Alegreya Sans","Gill Sans","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --table:#14181b; --surface:#1d2327; --paper:#2a2821; --paper-edge:#3d3a30;
+  --ink:#e6dfcf; --muted:#9ea6a6; --line:#333c41; --gold:#e2aa4c; --blue:#86a9de;
+  --good:#6cc08b; --bad:#e57a6f; --seal:#b5443b; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--table);color:var(--ink);font-family:var(--font-body);
+  font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+.app{max-width:460px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;
+  padding:max(12px,env(safe-area-inset-top)) 14px calc(80px + env(safe-area-inset-bottom))}
+h1{font-family:var(--font-display);font-weight:400;font-size:2rem;margin:0}
+h2{font-family:var(--font-display);font-weight:400;font-size:1.5rem;margin:0 0 6px;text-wrap:balance}
+.eyebrow{font-family:var(--font-sc);letter-spacing:.08em;color:var(--gold);font-size:.95rem;margin:0}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+a{color:var(--blue)}
+
+/* buttons + inputs */
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--ink);
+  background:var(--surface);color:var(--ink);padding:10px 16px;transition:.15s}
+button:hover{background:var(--ink);color:var(--surface)}
+button.primary{background:var(--gold);border-color:var(--gold);color:#1a1205;font-weight:700}
+button.primary:hover{filter:brightness(1.08);background:var(--gold);color:#1a1205}
+button.ghost{border-color:var(--line);color:var(--muted)}
+button.ghost:hover{background:var(--line);color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+label{display:block;font-family:var(--font-sc);letter-spacing:.04em;color:var(--muted);
+  font-size:.85rem;margin:12px 0 4px}
+input,select,textarea{width:100%;background:var(--surface);border:1px solid var(--line);
+  border-radius:6px;color:var(--ink);font-family:var(--font-body);font-size:16px;padding:10px 12px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+textarea{resize:vertical;min-height:84px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;margin:0 0 14px}
+.notice{background:color-mix(in srgb,var(--bad) 14%,transparent);border:1px solid var(--bad);
+  color:var(--ink);border-radius:8px;padding:12px 14px;margin:0 0 14px;font-size:.92rem}
+.ok{color:var(--good);font-size:.9rem;margin-top:8px}
+.err{color:var(--bad);font-size:.9rem;margin-top:8px}
+
+/* auth */
+.center{flex:1;display:flex;flex-direction:column;justify-content:center}
+.tabs{display:flex;gap:6px;margin:14px 0}
+.tabs button{flex:1;border-color:var(--line);color:var(--muted)}
+.tabs button.on{background:var(--paper);border-color:var(--gold);color:var(--gold)}
+.tabs button.on:hover{background:var(--paper);color:var(--gold)}
+
+/* inbox */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}
+.next{background:var(--paper);border:1px solid var(--paper-edge);border-radius:8px;
+  padding:10px 14px;margin:0 0 14px;color:var(--ink)}
+.next b{font-family:var(--font-sc);letter-spacing:.04em}
+.letter-item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;
+  background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;margin:0 0 10px}
+.letter-item:hover{border-color:var(--gold);background:var(--surface);color:var(--ink)}
+.letter-item.unopened{border-left:4px solid var(--seal)}
+.seal{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--font-display);font-size:1rem;color:#fff;background:var(--seal);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.seal.open{background:transparent;color:var(--muted);box-shadow:none}
+.li-sub{font-family:var(--font-display);font-size:1.15rem;line-height:1.2}
+.li-meta{font-size:.82rem;color:var(--muted);margin-top:2px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--seal);display:inline-block;margin-left:6px;vertical-align:middle}
+
+/* letter */
+.back{background:none;border:0;color:var(--muted);padding:6px 0;margin:0 0 6px}
+.back:hover{background:none;color:var(--ink)}
+.parchment{background:var(--paper);border:1px solid var(--paper-edge);border-radius:8px;padding:20px}
+.from{font-family:var(--font-sc);letter-spacing:.05em;color:var(--gold);font-size:.9rem}
+.body-text{font-family:var(--font-display);font-size:1.12rem;line-height:1.55;white-space:pre-wrap;margin:10px 0}
+.question{font-family:var(--font-display);font-style:italic;font-size:1.12rem;border-top:1px solid var(--paper-edge);padding-top:12px;margin-top:12px}
+.rsvp{display:flex;gap:8px}
+.rsvp button{flex:1}
+.rsvp button.on[data-v="yes"]{background:var(--good);border-color:var(--good);color:#fff}
+.rsvp button.on[data-v="maybe"]{background:var(--gold);border-color:var(--gold);color:#1a1205}
+.rsvp button.on[data-v="no"]{background:var(--bad);border-color:var(--bad);color:#fff}
+
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);
+  padding:8px env(safe-area-inset-right) calc(8px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+.tabbar{max-width:460px;margin:0 auto;display:flex}
+.tabbar button{flex:1;border:0;background:none;color:var(--muted);font-family:var(--font-sc);
+  letter-spacing:.04em;font-size:.9rem;padding:8px}
+.tabbar button:hover{background:none;color:var(--ink)}
+.tabbar button.on{color:var(--gold)}
+.spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--gold);
+  border-radius:50%;animation:s .8s linear infinite;margin:30px auto}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="spin"></div>
+</div>
+
+<footer id="tabbar" class="hidden">
+  <div class="tabbar">
+    <button data-tab="post" class="on">✉ Post</button>
+    <button data-tab="account">☾ Account</button>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  "use strict";
+  const app = document.getElementById("app");
+  const tabbar = document.getElementById("tabbar");
+  const configured = SUPABASE_URL.indexOf("YOUR-PROJECT") === -1 && SUPABASE_ANON.indexOf("YOUR-") === -1;
+
+  const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const fmtDate = s => { if(!s) return ""; const d=new Date(s);
+    return d.toLocaleDateString(undefined,{month:"short",day:"numeric"})+" · "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}); };
+
+  if(!window.supabase || !window.supabase.createClient){
+    app.innerHTML = '<div class="notice">Couldn\'t load the Supabase library. Check your internet connection and reload.</div>';
+    return;
+  }
+  if(!configured){
+    app.innerHTML = '<div class="center"><p class="eyebrow">The Order of the Dawn Lantern</p><h1>The Lantern Post</h1>'+
+      '<div class="notice" style="margin-top:16px">This copy isn\'t connected yet. Open the file and paste your Supabase <b>Project URL</b> and <b>publishable key</b> into the CONFIG block at the top, then redeploy.</div></div>';
+    return;
+  }
+
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+  let me = null;      // { id }
+  let profile = null; // { id, display_name, role }
+  let tab = "post";
+
+  /* ---------- boot ---------- */
+  init();
+  async function init(){
+    const { data:{ session } } = await sb.auth.getSession();
+    if(!session){ renderAuth(); return; }
+    me = session.user;
+    await loadProfile();
+  }
+  sb.auth.onAuthStateChange((_e, session)=>{
+    if(!session){ me=null; profile=null; tabbar.classList.add("hidden"); renderAuth(); }
+  });
+
+  async function loadProfile(){
+    app.innerHTML = '<div class="spin"></div>';
+    const { data, error } = await sb.from("profiles").select("*").eq("id", me.id).maybeSingle();
+    if(error){ renderError(error.message); return; }
+    profile = data;
+    if(!profile){ renderClaim(); return; }   // signed in but hasn't used a code yet
+    tabbar.classList.remove("hidden");
+    renderTab();
+  }
+
+  /* ---------- auth screen ---------- */
+  let authMode = "signin";
+  function renderAuth(){
+    tabbar.classList.add("hidden");
+    app.innerHTML = `
+      <div class="center">
+        <p class="eyebrow">The Order of the Dawn Lantern</p>
+        <h1>The Lantern Post</h1>
+        <p class="muted">Your summons await, champion.</p>
+        <div class="tabs">
+          <button id="t-signin" class="${authMode==="signin"?"on":""}">Sign in</button>
+          <button id="t-join" class="${authMode==="join"?"on":""}">Join</button>
+        </div>
+        <div id="auth-form"></div>
+      </div>`;
+    document.getElementById("t-signin").onclick = ()=>{ authMode="signin"; renderAuth(); };
+    document.getElementById("t-join").onclick = ()=>{ authMode="join"; renderAuth(); };
+    document.getElementById("auth-form").innerHTML = authMode==="signin" ? signinForm() : joinForm();
+    if(authMode==="signin") wireSignin(); else wireJoin();
+  }
+  function signinForm(){
+    return `<div class="card">
+      <label>Email</label><input id="s-email" type="email" autocomplete="email">
+      <label>Password</label><input id="s-pass" type="password" autocomplete="current-password">
+      <div style="margin-top:14px"><button class="primary" id="s-go" style="width:100%">Sign in</button></div>
+      <div id="s-msg"></div>
+    </div>`;
+  }
+  function joinForm(){
+    return `<div class="card">
+      <label>Your name (as the table knows you)</label><input id="j-name" type="text" autocomplete="name">
+      <label>Email</label><input id="j-email" type="email" autocomplete="email">
+      <label>Password</label><input id="j-pass" type="password" autocomplete="new-password">
+      <label>Join code</label><input id="j-code" type="text" autocomplete="off" placeholder="LANTERN-XXXX">
+      <div style="margin-top:14px"><button class="primary" id="j-go" style="width:100%">Take up the lantern</button></div>
+      <div id="j-msg"></div>
+    </div>`;
+  }
+  function wireSignin(){
+    const go=document.getElementById("s-go"), msg=document.getElementById("s-msg");
+    go.onclick = async ()=>{
+      const email=document.getElementById("s-email").value.trim().toLowerCase();
+      const password=document.getElementById("s-pass").value;
+      if(!email||!password){ msg.innerHTML='<p class="err">Enter your email and password.</p>'; return; }
+      go.disabled=true; msg.innerHTML='';
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if(error){ go.disabled=false; msg.innerHTML=`<p class="err">${esc(error.message)}</p>`; return; }
+      const { data:{ session } } = await sb.auth.getSession();
+      me = session.user; await loadProfile();
+    };
+  }
+  function wireJoin(){
+    const go=document.getElementById("j-go"), msg=document.getElementById("j-msg");
+    go.onclick = async ()=>{
+      const name=document.getElementById("j-name").value.trim();
+      const email=document.getElementById("j-email").value.trim().toLowerCase();
+      const password=document.getElementById("j-pass").value;
+      const code=document.getElementById("j-code").value.trim();
+      if(!name||!email||!password||!code){ msg.innerHTML='<p class="err">Fill in every field.</p>'; return; }
+      go.disabled=true; msg.innerHTML='<p class="muted">Sealing your letter…</p>';
+      let { data, error } = await sb.auth.signUp({ email, password });
+      if(error && /already/i.test(error.message)){
+        // account exists — sign in, then claim with the code
+        const r = await sb.auth.signInWithPassword({ email, password });
+        if(r.error){ go.disabled=false; msg.innerHTML=`<p class="err">That email is taken. If it's yours, use Sign in.</p>`; return; }
+      } else if(error){ go.disabled=false; msg.innerHTML=`<p class="err">${esc(error.message)}</p>`; return; }
+      const { data:{ session } } = await sb.auth.getSession();
+      if(!session){ go.disabled=false; msg.innerHTML='<p class="err">Check your email to confirm, then come back and sign in.</p>'; return; }
+      me = session.user;
+      const claim = await sb.rpc("claim_invite", { p_code: code, p_display_name: name });
+      if(claim.error || claim.data !== true){
+        msg.innerHTML='<p class="err">That join code wasn\'t accepted. Check it with your DM.</p>'; go.disabled=false; return;
+      }
+      await loadProfile();
+    };
+  }
+
+  /* ---------- claim gate (signed in, no profile) ---------- */
+  function renderClaim(){
+    tabbar.classList.add("hidden");
+    app.innerHTML = `
+      <div class="center">
+        <p class="eyebrow">One more step</p>
+        <h1>Enter your code</h1>
+        <p class="muted">You're signed in, but you haven't joined a table yet.</p>
+        <div class="card">
+          <label>Your name</label><input id="c-name" type="text">
+          <label>Join code</label><input id="c-code" type="text" placeholder="LANTERN-XXXX">
+          <div style="margin-top:14px"><button class="primary" id="c-go" style="width:100%">Join</button></div>
+          <div id="c-msg"></div>
+        </div>
+        <button class="ghost" id="c-out" style="width:100%">Sign out</button>
+      </div>`;
+    document.getElementById("c-out").onclick = ()=>sb.auth.signOut();
+    const go=document.getElementById("c-go"), msg=document.getElementById("c-msg");
+    go.onclick = async ()=>{
+      const name=document.getElementById("c-name").value.trim();
+      const code=document.getElementById("c-code").value.trim();
+      if(!name||!code){ msg.innerHTML='<p class="err">Enter your name and code.</p>'; return; }
+      go.disabled=true;
+      const claim = await sb.rpc("claim_invite", { p_code: code, p_display_name: name });
+      if(claim.error || claim.data !== true){
+        msg.innerHTML='<p class="err">That code wasn\'t accepted.</p>'; go.disabled=false; return;
+      }
+      await loadProfile();
+    };
+  }
+
+  /* ---------- tabs ---------- */
+  Array.from(tabbar.querySelectorAll("button")).forEach(b=>{
+    b.onclick = ()=>{ tab=b.dataset.tab; renderTab(); };
+  });
+  function renderTab(){
+    Array.from(tabbar.querySelectorAll("button")).forEach(b=>b.classList.toggle("on", b.dataset.tab===tab));
+    if(tab==="post") renderInbox();
+    else renderAccount();
+  }
+
+  /* ---------- inbox ---------- */
+  async function renderInbox(){
+    app.innerHTML = '<div class="spin"></div>';
+    const { data:letters, error } = await sb.from("letters")
+      .select("id,subject,sender_name,deliver_at,opened_at,adventure_id")
+      .order("deliver_at",{ascending:false});
+    if(error){ renderError(error.message); return; }
+
+    // next game: the soonest scheduled adventure
+    let nextHtml = "";
+    const { data:adv } = await sb.from("adventures")
+      .select("title,scheduled_at").eq("status","announced")
+      .not("scheduled_at","is",null).order("scheduled_at",{ascending:true}).limit(1);
+    if(adv && adv.length){
+      nextHtml = `<div class="next"><b>Next game</b> · ${esc(adv[0].title)} — ${esc(fmtDate(adv[0].scheduled_at))}</div>`;
+    }
+
+    let list;
+    if(!letters.length){
+      list = '<p class="muted" style="margin-top:30px;text-align:center">No letters yet. The Order will write when you\'re needed.</p>';
+    } else {
+      list = letters.map(l=>{
+        const unopened = !l.opened_at;
+        return `<button class="letter-item ${unopened?"unopened":""}" data-id="${l.id}">
+          <span class="seal ${unopened?"":"open"}">${unopened?"✦":"◦"}</span>
+          <span style="flex:1;min-width:0">
+            <span class="li-sub">${esc(l.subject)}${unopened?'<span class="dot"></span>':""}</span>
+            <span class="li-meta">${esc(l.sender_name)} · ${esc(fmtDate(l.deliver_at))}</span>
+          </span>
+        </button>`;
+      }).join("");
+    }
+    app.innerHTML = `
+      <div class="topbar"><div><p class="eyebrow">The Lantern Post</p><h2>Your letters</h2></div></div>
+      ${nextHtml}${list}`;
+    Array.from(app.querySelectorAll(".letter-item")).forEach(b=>{
+      b.onclick = ()=>openLetter(b.dataset.id);
+    });
+  }
+
+  /* ---------- letter ---------- */
+  async function openLetter(id){
+    app.innerHTML = '<div class="spin"></div>';
+    await sb.rpc("open_letter", { p_letter: id });   // marks opened_at
+    const { data:l, error } = await sb.from("letters").select("*").eq("id",id).maybeSingle();
+    if(error||!l){ renderError(error?error.message:"Letter not found."); return; }
+
+    // existing reply
+    const { data:rep } = await sb.from("letter_replies").select("body").eq("letter_id",id).maybeSingle();
+    // adventure + my signup, for RSVP
+    let adv=null, signup=null, chars=[];
+    if(l.adventure_id){
+      const a = await sb.from("adventures").select("title,status,scheduled_at").eq("id",l.adventure_id).maybeSingle();
+      adv = a.data;
+      const s = await sb.from("signups").select("rsvp,character_id").eq("adventure_id",l.adventure_id).eq("player_id",me.id).maybeSingle();
+      signup = s.data;
+      const c = await sb.from("characters").select("id,name,class,level").eq("owner_id",me.id).eq("status","active").order("name");
+      chars = c.data||[];
+    }
+
+    const rsvpBlock = (adv && adv.status==="announced" && signup) ? `
+      <div class="card">
+        <label>Will you answer the call?</label>
+        <div class="rsvp" id="rsvp">
+          ${["yes","maybe","no"].map(v=>`<button data-v="${v}" class="${signup.rsvp===v?"on":""}">${v[0].toUpperCase()+v.slice(1)}</button>`).join("")}
+        </div>
+        ${chars.length?`<label>Bring which hero?</label>
+          <select id="pc"><option value="">— choose —</option>
+          ${chars.map(c=>`<option value="${c.id}" ${signup.character_id===c.id?"selected":""}>${esc(c.name)} (${esc(c.class)} ${c.level})</option>`).join("")}
+          </select>`:""}
+        <div id="rsvp-msg"></div>
+      </div>` : (l.adventure_id && signup===null ? "" : "");
+
+    const questionBlock = l.question ? `
+      <div class="card">
+        <p class="from">A question for you</p>
+        <p class="question">${esc(l.question)}</p>
+        <textarea id="reply" placeholder="Your answer…">${esc(rep?rep.body:"")}</textarea>
+        <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
+          <button class="primary" id="reply-go">${rep?"Update answer":"Send answer"}</button>
+          <span id="reply-msg"></span>
+        </div>
+      </div>` : "";
+
+    app.innerHTML = `
+      <button class="back" id="back">← All letters</button>
+      <div class="parchment">
+        <p class="from">${esc(l.sender_name)}</p>
+        <h2>${esc(l.subject)}</h2>
+        <p class="muted" style="font-size:.82rem;margin:0">${esc(fmtDate(l.deliver_at))}</p>
+        <div class="body-text">${esc(l.body)}</div>
+      </div>
+      ${rsvpBlock}
+      ${questionBlock}`;
+
+    document.getElementById("back").onclick = renderInbox;
+
+    const reply=document.getElementById("reply-go");
+    if(reply){
+      reply.onclick = async ()=>{
+        const body=document.getElementById("reply").value.trim();
+        const msg=document.getElementById("reply-msg");
+        if(!body){ msg.innerHTML='<span class="err">Write something first.</span>'; return; }
+        reply.disabled=true;
+        const { error } = await sb.from("letter_replies").upsert({ letter_id:id, body });
+        reply.disabled=false;
+        msg.innerHTML = error ? `<span class="err">${esc(error.message)}</span>` : '<span class="ok">Sent ✓</span>';
+      };
+    }
+
+    const rsvp=document.getElementById("rsvp");
+    if(rsvp){
+      Array.from(rsvp.querySelectorAll("button")).forEach(btn=>{
+        btn.onclick = async ()=>{
+          const v=btn.dataset.v;
+          const pcEl=document.getElementById("pc");
+          const pc=pcEl?pcEl.value||null:null;
+          const msg=document.getElementById("rsvp-msg");
+          const { error } = await sb.rpc("set_rsvp", { p_adventure:l.adventure_id, p_rsvp:v, p_character:pc });
+          if(error){ msg.innerHTML=`<span class="err">${esc(error.message)}</span>`; return; }
+          Array.from(rsvp.querySelectorAll("button")).forEach(b=>b.classList.toggle("on", b===btn));
+          msg.innerHTML='<span class="ok">Noted ✓</span>';
+        };
+      });
+      const pcEl=document.getElementById("pc");
+      if(pcEl) pcEl.onchange = async ()=>{
+        const on=rsvp.querySelector("button.on");
+        if(!on) return;  // pick an answer first
+        await sb.rpc("set_rsvp", { p_adventure:l.adventure_id, p_rsvp:on.dataset.v, p_character:pcEl.value||null });
+        document.getElementById("rsvp-msg").innerHTML='<span class="ok">Noted ✓</span>';
+      };
+    }
+  }
+
+  /* ---------- account ---------- */
+  function renderAccount(){
+    app.innerHTML = `
+      <div class="topbar"><div><p class="eyebrow">The Lantern Post</p><h2>Account</h2></div></div>
+      <div class="card">
+        <p style="margin:0 0 4px"><b>${esc(profile.display_name)}</b></p>
+        <p class="muted" style="margin:0">${esc(me.email)} · ${profile.role==="dm"?"Dungeon Master":"Player"}</p>
+      </div>
+      <button class="ghost" id="out" style="width:100%">Sign out</button>`;
+    document.getElementById("out").onclick = ()=>sb.auth.signOut();
+  }
+
+  function renderError(m){ app.innerHTML = `<div class="notice">${esc(m)}</div><button class="ghost" id="r" style="width:100%">Reload</button>`;
+    document.getElementById("r").onclick=()=>location.reload(); }
+})();
+</script>
+</body>
+</html>
