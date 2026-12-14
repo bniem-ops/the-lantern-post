@@ -193,7 +193,7 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
   /* ---------- tabs (DM tabs only for role=dm) ---------- */
   function buildTabs(){
     const tabs = [["post","✉ Post"]];
-    if(profile.role==="dm") tabs.push(["compose","✒ Compose"],["adventures","⚔ One-shots"]);
+    if(profile.role==="dm") tabs.push(["compose","✒ Compose"],["adventures","⚔ One-shots"],["codes","⚷ Codes"]);
     tabs.push(["account","☾ Account"]);
     tabrow.innerHTML = tabs.map(([k,l])=>`<button data-tab="${k}">${l}</button>`).join("");
     Array.from(tabrow.querySelectorAll("button")).forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; renderTab(); });
@@ -203,6 +203,7 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
     if(tab==="post") renderInbox();
     else if(tab==="compose") renderCompose();
     else if(tab==="adventures") renderAdventures();
+    else if(tab==="codes") renderCodes();
     else renderAccount();
   }
 
@@ -515,6 +516,94 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
         released_at: released ? (call&&call.released_at?call.released_at:new Date().toISOString()) : null});
       msg.innerHTML=error?`<span class="err">${esc(error.message)}</span>`:'<span class="ok">Saved ✓</span>';
     };
+  }
+
+  /* ========== DM: PLAYERS & CODES ========== */
+  function genCode(){
+    const s="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // skip ambiguous chars
+    let r=""; for(let i=0;i<4;i++) r+=s[Math.floor(Math.random()*s.length)];
+    return "LANTERN-"+r;
+  }
+  function codesHtml(codes){
+    if(!codes.length) return '<p class="muted">No codes yet. Mint one above.</p>';
+    const now=new Date();
+    return codes.map(c=>{
+      const uses = c.uses_left==null ? "∞ uses" : c.uses_left+" left";
+      const exp = c.expires_at ? "expires "+fmtDate(c.expires_at) : "never expires";
+      const spent = (c.uses_left!=null && c.uses_left<=0) || (c.expires_at && new Date(c.expires_at)<=now);
+      return `<div class="recip">
+        <span class="name"><span class="li-sub" style="font-size:1rem">${esc(c.code)}${spent?' <span class="badge">spent</span>':""}</span>
+        <span class="li-meta">${esc(c.label||"—")} · ${esc(c.role)} · ${esc(uses)} · ${esc(exp)}</span></span>
+        <button class="ghost ci-copy" data-code="${esc(c.code)}" style="flex:0 0 auto;padding:6px 10px">Copy</button>
+        <button class="ghost ci-del" data-code="${esc(c.code)}" style="flex:0 0 auto;padding:6px 10px">Revoke</button>
+      </div>`;
+    }).join("");
+  }
+  async function renderCodes(){
+    app.innerHTML='<div class="spin"></div>';
+    const codes=(await sb.from("invites").select("*").order("code")).data||[];
+    const members=(await sb.from("profiles").select("id,display_name,role").order("display_name")).data||[];
+    app.innerHTML=`<div class="topbar"><div><p class="eyebrow">Dungeon Master</p><h2>Players &amp; codes</h2></div></div>
+      <div class="card">
+        <p class="sec">Mint a join code</p>
+        <label>Label (optional — who it's for)</label><input id="ci-label" type="text" placeholder="e.g. Tomas">
+        <div class="row">
+          <div><label>Role</label><select id="ci-role"><option value="player">Player</option><option value="dm">Dungeon Master</option></select></div>
+          <div><label>Uses (blank = ∞)</label><input id="ci-uses" type="number" min="1" placeholder="1"></div>
+        </div>
+        <label>Expires (blank = never)</label><input id="ci-exp" type="datetime-local">
+        <label>Code</label>
+        <div class="row" style="align-items:flex-end">
+          <input id="ci-code" type="text" value="${genCode()}" style="flex:1">
+          <button class="ghost" id="ci-regen" title="New code" style="flex:0 0 auto">↻</button>
+        </div>
+        <div style="margin-top:14px"><button class="primary" id="ci-go" style="width:100%">Mint code</button></div>
+        <div id="ci-msg"></div>
+      </div>
+      <div class="card"><p class="sec">Active codes</p><div id="codes-list">${codesHtml(codes)}</div></div>
+      <div class="card"><p class="sec">Members</p>
+        ${members.length?`<table class="roster"><tbody>${members.map(m=>`<tr><td>${esc(m.display_name)}</td><td class="muted">${esc(m.role==="dm"?"Dungeon Master":"Player")}</td></tr>`).join("")}</tbody></table>`:'<p class="muted">No members yet.</p>'}
+      </div>`;
+
+    document.getElementById("ci-regen").onclick=()=>{ document.getElementById("ci-code").value=genCode(); };
+    wireCodeButtons();
+
+    document.getElementById("ci-go").onclick=async()=>{
+      const go=document.getElementById("ci-go"), msg=document.getElementById("ci-msg");
+      const code=document.getElementById("ci-code").value.trim();
+      const label=document.getElementById("ci-label").value.trim()||null;
+      const role=document.getElementById("ci-role").value;
+      const uvRaw=document.getElementById("ci-uses").value.trim();
+      const uses_left = uvRaw==="" ? null : Math.max(1, parseInt(uvRaw,10)||1);
+      const expires_at = fromLocalInput(document.getElementById("ci-exp").value);
+      if(!code){ msg.innerHTML='<p class="err">A code can\'t be blank.</p>'; return; }
+      go.disabled=true; msg.innerHTML='<p class="muted">Sealing…</p>';
+      const ins=await sb.from("invites").insert({code,label,role,uses_left,expires_at});
+      go.disabled=false;
+      if(ins.error){ msg.innerHTML=`<p class="err">${/duplicate|unique/i.test(ins.error.message)?"That code already exists — generate another.":esc(ins.error.message)}</p>`; return; }
+      msg.innerHTML='<p class="ok">Code minted ✓</p>';
+      document.getElementById("ci-label").value=""; document.getElementById("ci-uses").value="";
+      document.getElementById("ci-exp").value=""; document.getElementById("ci-code").value=genCode();
+      await refreshCodes();
+    };
+  }
+  async function refreshCodes(){
+    const codes=(await sb.from("invites").select("*").order("code")).data||[];
+    const list=document.getElementById("codes-list");
+    if(list){ list.innerHTML=codesHtml(codes); wireCodeButtons(); }
+  }
+  function wireCodeButtons(){
+    Array.from(app.querySelectorAll(".ci-copy")).forEach(b=>b.onclick=async()=>{
+      try{ await navigator.clipboard.writeText(b.dataset.code); const t=b.textContent; b.textContent="Copied ✓"; setTimeout(()=>{b.textContent=t;},1200); }
+      catch(e){ /* clipboard blocked (e.g. file://) — no-op */ }
+    });
+    Array.from(app.querySelectorAll(".ci-del")).forEach(b=>b.onclick=async()=>{
+      if(!confirm("Revoke "+b.dataset.code+"? Anyone who hasn't used it won't be able to join with it.")) return;
+      b.disabled=true;
+      const { error }=await sb.from("invites").delete().eq("code",b.dataset.code);
+      if(error){ b.disabled=false; alert(error.message); return; }
+      await refreshCodes();
+    });
   }
 
   /* ---------- account ---------- */
