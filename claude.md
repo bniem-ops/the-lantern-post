@@ -15,7 +15,10 @@ changing anything.
 - **Backend:** a Supabase project (email+password auth, Postgres, row-level security). The schema has been run and confirmed working in production.
 - **Phase 1 (done, deployed):** sign-in / join-by-code, inbox ("Post"), letter view (open, reply, RSVP, pick a PC).
 - **Phase 2 (done, deployed):** DM-only Compose and One-shots screens.
-- Everything is one file: **`index.html`**. There is no build step.
+- **Phase 3 (in progress):** redesigned shell (Hearth hub + bottom tabs) and the campaign/map.
+- The app is one file, **`index.html`** — no build step. The **player map** under `map/` is built
+  elsewhere: it is synced in automatically from the **private** canon repo (see "Canon lives in a
+  private repo" below). Never hand-edit `map/`.
 
 ## Architecture
 
@@ -26,15 +29,25 @@ changing anything.
 - **`supabase/schema.sql`** — full schema, functions, grants and RLS policies. Run once on a fresh project.
 - **`supabase/seed.sql`** — inserts a test one-shot + signups + a summons to every current member.
 - **`supabase/drop.sql`** — drops everything (tables + functions) for a clean reset. Does not touch `auth.users`.
+- **`map/`** — the player map app (static). **Generated**, synced in from the private canon repo; do not edit here.
+
+### Canon lives in a private repo
+The Calderra campaign canon (world, adventures, ledger, stat blocks, secrets) lives in a separate
+**private** repo, `bniem-ops/calderra`. The DM works there with Claude and curates what players see.
+On each push, that repo builds the leak-checked player map and **pushes `map/` into this repo**
+(a `calderra-sync[bot]` commit) — so nothing private ever reaches this public repo. The Supabase
+campaign seed (`calderra-data.sql`, which names the gems) is generated and kept on the private side;
+the DM applies it in the SQL editor. **Do not** add canon, that seed, or its generator to this repo.
 
 ### Deploy
-Commit to `main` and push. GitHub Pages rebuilds in 1–2 minutes. `index.html` must stay
-at the repo root (Pages is set to branch `main`, folder `/ (root)`). If you move it into a
-subfolder or add a build step, update the Pages source accordingly.
+This repo is public. Commit to `main` and push (including the bot's map syncs); GitHub Pages rebuilds
+from branch `main` / `/ (root)` in 1–2 minutes. `index.html` must stay at the repo root. Only public
+files live here (app + `map/` + schema/seed/drop SQL), so serving the root is fine.
 
 ### Run locally
 Open `index.html` in a browser, or `python3 -m http.server` and visit it. It talks to the
-live Supabase project, so auth and data work locally once `CONFIG` has real values.
+live Supabase project, so auth and data work locally once `CONFIG` has real values. (To work on the
+map itself, do it in the private `calderra` repo and let it sync here.)
 
 ## Supabase config & secrets
 
@@ -57,7 +70,7 @@ live Supabase project, so auth and data work locally once `CONFIG` has real valu
 - `signups` — `(adventure_id, player_id)` pk, `character_id`, `rsvp` ('pending'|'yes'|'maybe'|'no'), `attended`.
 - `letters` — `recipient_id`→profiles, `adventure_id` (nullable), `kind`, `sender_name`, `subject`, `body`, `question`, `deliver_at` (null = draft; future = scheduled), `opened_at`.
 - `letter_replies` — `letter_id` (pk)→letters, `body`, `created_at`.
-- `factions`, `gems`, `world_state` — campaign/world state for the future Map tab.
+- `factions`, `gems`, `world_state` — campaign/world state, seeded from the canon (private repo) via `calderra-data.sql`, which the DM applies in the SQL editor.
 
 ## Access model (RLS) — important
 
