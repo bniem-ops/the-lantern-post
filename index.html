@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Lantern Post</title>
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#efe5cf" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14181b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#10141a">
 <link rel="icon" href="./assets/icon.svg">
 
 <!-- ======================================================================
@@ -25,124 +24,259 @@
 
 <style>
 :root{
-  --table:#e7eaea; --surface:#f6f7f5; --paper:#efe5cf; --paper-edge:#d9ccad;
-  --ink:#22282b; --muted:#5d676b; --line:#c6cdcd; --gold:#9c6a12; --blue:#2c4b7d;
-  --good:#2f7a4a; --bad:#a8352c; --seal:#8d2f28;
+  --bg:#10141a; --bg2:#0d1116; --surface:#1a2028; --surface2:#151a21; --inset:#10141a;
+  --ink:#ece4d3; --muted:#a9b0b6; --dim:#c3c8cc; --faint:#5a636c;
+  --gold:#e2aa4c; --gold-hi:#f0c477; --gold-deep:#7a5a26; --gold-bg:#2a2418;
+  --line:#2b333d; --line2:#3a4450; --line3:#343e4a;
+  --seal:#8d2f28; --seal-hi:#a8392f; --wax:#b5443b;
+  --good:#2f7a4a; --maybe:#9c6a12; --bad:#8d2f28;
+  --blue:#2c4b7d; --blue-hi:#86a9de;
+  --paper:#efe5cf; --paper2:#f6efdf; --paper-ink:#22282b; --paper-edge:#d9ccad; --paper-edge2:#cdbf9e; --paper-gold:#7a5410;
   --font-display:"IM Fell English","Palatino Linotype",Palatino,Georgia,serif;
   --font-sc:"IM Fell English SC","Palatino Linotype",Palatino,Georgia,serif;
   --font-body:"Alegreya Sans","Gill Sans","Segoe UI",system-ui,sans-serif;
-  color-scheme:light;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme:dark){:root{
-  --table:#14181b; --surface:#1d2327; --paper:#2a2821; --paper-edge:#3d3a30;
-  --ink:#e6dfcf; --muted:#9ea6a6; --line:#333c41; --gold:#e2aa4c; --blue:#86a9de;
-  --good:#6cc08b; --bad:#e57a6f; --seal:#b5443b; color-scheme:dark;
-}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--table);color:var(--ink);font-family:var(--font-body);
-  font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
-.app{max-width:460px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;
-  padding:max(12px,env(safe-area-inset-top)) 14px calc(80px + env(safe-area-inset-bottom))}
-h1{font-family:var(--font-display);font-weight:400;font-size:2rem;margin:0}
-h2{font-family:var(--font-display);font-weight:400;font-size:1.5rem;margin:0 0 6px;text-wrap:balance}
-.eyebrow{font-family:var(--font-sc);letter-spacing:.08em;color:var(--gold);font-size:.95rem;margin:0}
-.muted{color:var(--muted)}
+body{margin:0;background:var(--bg2);color:var(--ink);font-family:var(--font-body);
+  font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+.app{max-width:460px;margin:0 auto;min-height:100vh;background:var(--bg);
+  display:flex;flex-direction:column;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+a{color:var(--gold);text-decoration:none}a:hover{color:var(--gold-hi)}
+h1,h2,h3{margin:0;font-family:var(--font-display);font-weight:400}
 .hidden{display:none!important}
-a{color:var(--blue)}
 
-button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--ink);
-  background:var(--surface);color:var(--ink);padding:10px 16px;transition:.15s}
-button:hover{background:var(--ink);color:var(--surface)}
-button.primary{background:var(--gold);border-color:var(--gold);color:#1a1205;font-weight:700}
-button.primary:hover{filter:brightness(1.08);background:var(--gold);color:#1a1205}
-button.ghost{border-color:var(--line);color:var(--muted)}
-button.ghost:hover{background:var(--line);color:var(--ink)}
-button:disabled{opacity:.5;cursor:default}
-label{display:block;font-family:var(--font-sc);letter-spacing:.04em;color:var(--muted);
-  font-size:.85rem;margin:12px 0 4px}
-input,select,textarea{width:100%;background:var(--surface);border:1px solid var(--line);
-  border-radius:6px;color:var(--ink);font-family:var(--font-body);font-size:16px;padding:10px 12px}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
-textarea{resize:vertical;min-height:84px}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-.row>*{flex:1}
-.inline{display:flex;align-items:center;gap:8px;margin:6px 0}
-.inline input[type=checkbox],.inline input[type=radio]{width:auto}
+/* ---- header ---- */
+.appbar{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:max(16px,env(safe-area-inset-top)) 20px 0}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;cursor:pointer}
+.brand .wordmark{font-family:var(--font-sc);font-size:17px;letter-spacing:.06em;color:var(--gold)}
+.avatar{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line3);
+  background:var(--surface);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+.avatar:hover{border-color:var(--gold)}
+
+/* ---- typography bits ---- */
+.eyebrow{margin:0;font-family:var(--font-sc);letter-spacing:.08em;color:var(--muted);font-size:14px}
+.eyebrow.gold{color:var(--gold)}
+.greet{padding:22px 20px 18px}
+.greet h1{font-size:36px;line-height:1.1;margin:4px 0 0;text-wrap:balance}
+.phead{padding:22px 20px 6px}
+.phead h1{font-size:34px;line-height:1.1;margin:4px 0 0}
+.phead .lede{margin:10px 0 0;font-size:15px;color:var(--dim)}
+.sec-pad{padding:28px 16px 0}
+.sec-row{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px 10px}
+.sec-h{margin:0;font-size:24px}
+.muted{color:var(--muted)}
+.empty{margin:14px 4px 0;color:var(--muted);font-size:15px}
+.pill-new{font-family:var(--font-body);font-size:13px;font-weight:700;color:#fff;
+  background:var(--wax);border-radius:99px;padding:2px 8px;vertical-align:3px;margin-left:4px}
+.link-btn{background:none;border:0;color:var(--gold);font:inherit;font-size:15px;padding:10px 0;cursor:pointer}
+.link-btn:hover{color:var(--gold-hi)}
+
+/* ---- buttons ---- */
+button{font:inherit;cursor:pointer}
+.btn,.primary,.ghost{min-height:50px;border-radius:12px;padding:0 18px;display:inline-grid;place-items:center;
+  text-align:center;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-weight:500;width:100%}
+.btn:hover,.ghost:hover{border-color:var(--gold)}
+.primary{background:var(--gold);border-color:var(--gold);color:#1a1205;font-weight:700;font-size:16px}
+.primary:hover{filter:brightness(1.06);background:var(--gold);color:#1a1205}
+.ghost{background:transparent}
+button:disabled{opacity:.55;cursor:default;filter:none}
+
+/* ---- forms ---- */
+label{display:block;font-family:var(--font-sc);letter-spacing:.05em;color:var(--muted);
+  font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;box-sizing:border-box;min-height:48px;padding:0 14px;border-radius:10px;
+  background:var(--surface);border:1px solid var(--line2);color:var(--ink);
+  font-family:var(--font-body);font-size:16px}
+select{appearance:none;background-image:none}
+textarea{padding:12px 14px;min-height:96px;line-height:1.5;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.inline{display:flex;align-items:center;gap:8px;margin:10px 0}
+.inline input[type=checkbox],.inline input[type=radio]{width:auto;min-height:0;accent-color:var(--gold)}
 .inline label{margin:0}
 
-.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;margin:0 0 14px}
-.notice{background:color-mix(in srgb,var(--bad) 14%,transparent);border:1px solid var(--bad);
-  color:var(--ink);border-radius:8px;padding:12px 14px;margin:0 0 14px;font-size:.92rem}
+/* ---- cards / chrome ---- */
+.pad{padding:max(16px,env(safe-area-inset-top)) 16px 28px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+.card:last-child{margin-bottom:0}
+.sec{font-family:var(--font-sc);letter-spacing:.06em;color:var(--gold);font-size:14px;margin:0 0 8px}
+.notice{background:color-mix(in srgb,var(--wax) 16%,transparent);border:1px solid var(--wax);
+  color:var(--ink);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:.95rem}
 .ok{color:var(--good);font-size:.9rem;margin-top:8px}
-.err{color:var(--bad);font-size:.9rem;margin-top:8px}
-.sec{font-family:var(--font-sc);letter-spacing:.06em;color:var(--gold);font-size:.9rem;margin:0 0 4px}
+.err{color:var(--wax);font-size:.9rem;margin-top:8px}
+.back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--muted);
+  padding:8px 0;margin:0 0 4px;cursor:pointer}
+.back:hover{color:var(--ink)}
 
-.center{flex:1;display:flex;flex-direction:column;justify-content:center}
-.tabs{display:flex;gap:6px;margin:14px 0}
-.tabs button{flex:1;border-color:var(--line);color:var(--muted)}
-.tabs button.on{background:var(--paper);border-color:var(--gold);color:var(--gold)}
-.tabs button.on:hover{background:var(--paper);color:var(--gold)}
+/* ---- tabs (auth) ---- */
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--line);margin:0 0 16px}
+.seg button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--dim);font-weight:500;font-size:15px}
+.seg button.on{background:var(--gold);color:#1a1205;font-weight:700}
 
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}
-.next{background:var(--paper);border:1px solid var(--paper-edge);border-radius:8px;
-  padding:10px 14px;margin:0 0 14px;color:var(--ink)}
-.next b{font-family:var(--font-sc);letter-spacing:.04em}
-.letter-item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;
-  background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;margin:0 0 10px}
-.letter-item:hover{border-color:var(--gold);background:var(--surface);color:var(--ink)}
-.letter-item.unopened{border-left:4px solid var(--seal)}
-.seal{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;
-  font-family:var(--font-display);font-size:1rem;color:#fff;background:var(--seal);
-  box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
-.seal.open{background:transparent;color:var(--muted);box-shadow:none}
-.li-sub{font-family:var(--font-display);font-size:1.15rem;line-height:1.2}
-.li-meta{font-size:.82rem;color:var(--muted);margin-top:2px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--seal);display:inline-block;margin-left:6px;vertical-align:middle}
+/* ---- next summons card ---- */
+.next-card{margin:0 16px;border-radius:18px;overflow:hidden;background:var(--surface);border:1px solid var(--gold-deep)}
+.next-hd{position:relative;min-height:124px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;
+  background:radial-gradient(130% 150% at 82% 8%,rgba(226,170,76,.20),transparent 60%),linear-gradient(160deg,#20242c,#14181e)}
+.next-tags{position:absolute;top:14px;left:16px;display:flex;gap:6px}
+.tag-wax{background:var(--wax);color:#fff;font-size:12px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;padding:4px 10px;border-radius:99px}
+.tag-dim{background:rgba(16,20,26,.8);color:var(--ink);font-size:12px;font-weight:500;padding:4px 10px;border-radius:99px}
+.next-title{font-size:32px;line-height:1;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.next-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:14px}
+.meta-line{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--dim)}
+.meta-line .sep{color:var(--faint)}
+.teaser{margin:0;font-family:var(--font-display);font-style:italic;font-size:17px;line-height:1.45;color:var(--ink)}
+.when-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--inset)}
+.when-row .wt{font-weight:700;font-size:15px}
+.when-row .ws{font-size:13px;color:var(--muted)}
+.ask{font-family:var(--font-sc);letter-spacing:.06em;font-size:14px;color:var(--muted);margin:0 0 8px}
+.rsvp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rsvp button{min-height:46px;border-radius:10px;font-weight:700;font-size:15px;
+  background:transparent;border:1px solid var(--line2);color:var(--ink)}
+.rsvp button.on[data-v=yes]{background:var(--good);border-color:var(--good);color:#fff}
+.rsvp button.on[data-v=maybe]{background:var(--maybe);border-color:var(--maybe);color:#fff}
+.rsvp button.on[data-v=no]{background:var(--bad);border-color:var(--bad);color:#fff}
+.go-row{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:500}
 
-.back{background:none;border:0;color:var(--muted);padding:6px 0;margin:0 0 6px}
-.back:hover{background:none;color:var(--ink)}
-.parchment{background:var(--paper);border:1px solid var(--paper-edge);border-radius:8px;padding:20px}
-.from{font-family:var(--font-sc);letter-spacing:.05em;color:var(--gold);font-size:.9rem}
-.body-text{font-family:var(--font-display);font-size:1.12rem;line-height:1.55;white-space:pre-wrap;margin:10px 0}
-.question{font-family:var(--font-display);font-style:italic;font-size:1.12rem;border-top:1px solid var(--paper-edge);padding-top:12px;margin-top:12px}
-.rsvp{display:flex;gap:8px}
-.rsvp button{flex:1}
-.rsvp button.on[data-v="yes"]{background:var(--good);border-color:var(--good);color:#fff}
-.rsvp button.on[data-v="maybe"]{background:var(--gold);border-color:var(--gold);color:#1a1205}
-.rsvp button.on[data-v="no"]{background:var(--bad);border-color:var(--bad);color:#fff}
+/* ---- post list ---- */
+.post-list{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.letter-item{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:14px;
+  background:var(--surface);color:var(--ink);border:0;border-top:1px solid var(--line)}
+.letter-item:first-child{border-top:0}
+.letter-item:nth-child(even){background:var(--surface2)}
+.letter-item:hover{background:var(--gold-bg)}
+.li-ava{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--font-display);font-size:18px}
+.li-ava.unread{background:var(--wax);color:#fff;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18)}
+.li-ava.read{border:1px solid var(--line2);color:var(--muted)}
+.li-sub{display:block;font-family:var(--font-display);font-size:18px;line-height:1.2}
+.li-meta{display:block;font-size:13px;color:var(--muted)}
+.li-dot{width:9px;height:9px;flex:none;border-radius:50%;background:var(--gold)}
 
-/* dm: recipients + per-person questions + rosters */
-.recip{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+/* ---- campaign ---- */
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.acts .bar{height:6px;border-radius:3px}
+.acts .lab{font-size:12px;color:var(--muted)}
+.acts .lab.cur{color:var(--gold);font-weight:700}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--inset);border-radius:10px;padding:12px}
+.stat .big{font-family:var(--font-display);font-size:28px;line-height:1}
+.stat .big small{font-size:16px;color:var(--muted)}
+.stat .cap{font-size:13px;color:var(--muted);margin-top:4px}
+.gems{display:flex;gap:6px;height:28px;align-items:center}
+.map-door{position:relative;display:block;margin-top:12px;height:150px;border-radius:14px;overflow:hidden;
+  border:1px solid var(--line);color:#fff;width:100%;text-align:left;padding:0;cursor:pointer}
+.map-door .fill{position:absolute;inset:0;background:
+  radial-gradient(90% 120% at 20% 20%,rgba(226,170,76,.22),transparent 55%),
+  radial-gradient(80% 120% at 90% 80%,rgba(44,75,125,.4),transparent 55%),linear-gradient(135deg,#1b2733,#10141a)}
+.map-door .cap{position:absolute;left:0;right:0;bottom:0;padding:30px 16px 14px;
+  background:linear-gradient(transparent,rgba(10,13,17,.92));display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.map-door .md-t{display:block;font-family:var(--font-display);font-size:22px;line-height:1.1}
+.map-door .md-s{display:block;font-size:13px;color:#d5d9dc}
+
+/* ---- parchment (letter) ---- */
+.l-head{display:flex;align-items:center;gap:6px;padding:max(14px,env(safe-area-inset-top)) 12px 6px}
+.l-head .meta{flex:1}
+.l-head .t{font-family:var(--font-sc);letter-spacing:.06em;font-size:14px;color:var(--muted)}
+.l-head .s{font-size:13px;color:var(--muted)}
+.iconbtn{width:44px;height:44px;flex:none;display:grid;place-items:center;background:none;border:0;color:var(--ink);cursor:pointer}
+.parchment{position:relative;margin:14px 14px 0;padding:38px 24px 26px;background:var(--paper);color:var(--paper-ink);
+  border-radius:6px;box-shadow:0 1px 0 var(--paper-edge),0 18px 40px rgba(0,0,0,.45)}
+.wax{position:absolute;top:-22px;left:50%;margin-left:-26px;width:52px;height:52px;border-radius:50%;
+  background:var(--seal);box-shadow:inset 0 0 0 4px var(--seal-hi),inset 0 0 0 6px #7a2621,0 4px 10px rgba(0,0,0,.35);
+  display:grid;place-items:center}
+.parchment .from{text-align:center;margin:0;font-family:var(--font-sc);letter-spacing:.08em;font-size:14px;color:var(--paper-gold)}
+.parchment h2{text-align:center;font-size:30px;line-height:1.1;margin:6px 0 18px;color:var(--paper-ink)}
+.body-text{font-family:var(--font-display);font-size:18px;line-height:1.6;white-space:pre-wrap}
+.pq{margin-top:20px;padding-top:16px;border-top:1px solid var(--paper-edge2)}
+.pq .lbl{margin:0 0 4px;font-family:var(--font-sc);letter-spacing:.06em;font-size:14px;color:var(--paper-gold)}
+.pq .question{margin:0;font-family:var(--font-display);font-style:italic;font-size:21px;line-height:1.35;color:var(--paper-ink)}
+.respond{margin:22px 14px 0;display:flex;flex-direction:column;gap:16px}
+.respond h2{margin:0 4px;font-size:24px}
+.advmini{display:flex;align-items:center;gap:12px}
+.advmini .n{width:44px;height:44px;flex:none;border-radius:10px;background:var(--gold-bg);border:1px solid var(--gold-deep);
+  display:grid;place-items:center;font-family:var(--font-display);font-size:20px;color:var(--gold)}
+.advmini .t{font-family:var(--font-display);font-size:19px;line-height:1.2}
+.advmini .s{font-size:13px;color:var(--muted)}
+.reply-ta{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;background:var(--paper2);color:var(--paper-ink);
+  border:1px solid var(--paper-edge);font-family:var(--font-display);font-size:18px;line-height:1.5;resize:vertical;min-height:120px}
+.reply-ta:focus{outline:2px solid var(--gold);outline-offset:1px}
+.sticky-bar{position:fixed;left:0;right:0;bottom:0;max-width:460px;margin:0 auto;
+  padding:12px 14px calc(22px + env(safe-area-inset-bottom));background:rgba(16,20,26,.96);
+  border-top:1px solid var(--line);display:flex;gap:10px;z-index:5}
+.sticky-bar .later{flex:none;width:auto;min-height:50px;padding:0 18px}
+.sticky-bar .send{flex:1}
+
+/* ---- chronicle timeline ---- */
+.filters{display:flex;gap:8px;padding:14px 20px 6px}
+.chip{min-height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--line2);
+  background:transparent;color:var(--ink);font:inherit;font-size:14px}
+.chip.on{border-color:var(--gold);background:var(--gold-bg);color:var(--gold);font-weight:700}
+.timeline{list-style:none;margin:0;padding:12px 16px 0 20px;position:relative}
+.tl-rail{position:absolute;left:39px;top:34px;bottom:30px;width:2px;background:var(--line)}
+.tl-act{margin:22px 0 10px 56px;font-family:var(--font-sc);letter-spacing:.08em;font-size:14px;color:var(--muted)}
+.tl-act.cur{color:var(--gold)}
+.tl-item{position:relative;display:flex;gap:14px;margin-bottom:14px}
+.tl-node{position:relative;z-index:1;width:40px;height:40px;flex:none;border-radius:50%;
+  display:grid;place-items:center;font-weight:700;font-size:15px;box-sizing:border-box}
+.tl-node.played{background:var(--blue);color:#fff}
+.tl-node.next{background:var(--inset);border:2px solid var(--gold);box-shadow:0 0 0 5px rgba(226,170,76,.18);color:var(--gold)}
+.tl-node.coming{background:var(--inset);border:2px dashed #4a5560;color:var(--muted)}
+.tl-card{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);display:block}
+.tl-card.next{background:var(--gold-bg);border-color:var(--gold-deep)}
+.tl-card.coming{background:transparent;border-style:dashed;border-color:var(--line2)}
+.tl-k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue-hi)}
+.tl-k.next{color:var(--gold)}
+.tl-k.coming{color:var(--muted)}
+.tl-card h3{margin:2px 0 6px;font-size:21px;line-height:1.2}
+.tl-card p{margin:0;font-size:14px;color:var(--dim)}
+.tl-card p.q{font-family:var(--font-display);font-style:italic;font-size:15px;color:var(--muted)}
+
+/* ---- dm utility (compose / one-shots / codes) ---- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.topbar h2{font-size:24px}
+.recip{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .recip:last-child{border-bottom:0}
-.recip input[type=checkbox]{width:auto}
+.recip input[type=checkbox]{width:auto;min-height:0;accent-color:var(--gold)}
 .recip .name{flex:1}
 .pill{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);
-  border:1px solid var(--line);border-radius:20px;padding:1px 8px}
+  border:1px solid var(--line2);border-radius:20px;padding:1px 8px}
 .qrow{margin:8px 0}
 .qrow .qn{font-family:var(--font-sc);font-size:.8rem;color:var(--muted);margin-bottom:2px}
 .adv-item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;
-  background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 8px}
-.adv-item:hover{border-color:var(--gold);background:var(--surface);color:var(--ink)}
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px;color:var(--ink)}
+.adv-item:hover{border-color:var(--gold)}
 .adv-n{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--muted);color:var(--muted);
   display:grid;place-items:center;font-weight:700;font-size:.82rem}
 .adv-item.announced .adv-n{border-color:var(--gold);color:var(--gold)}
 .adv-item.played .adv-n{background:var(--blue);border-color:var(--blue);color:#fff}
-.badge{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);
+.badge{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line2);
   border-radius:4px;padding:1px 7px;color:var(--muted)}
 .roster{width:100%;border-collapse:collapse;font-size:.92rem}
 .roster td{padding:6px 4px;border-bottom:1px solid var(--line)}
-.roster .r-yes{color:var(--good)} .roster .r-no{color:var(--bad)} .roster .r-maybe{color:var(--gold)}
+.roster .r-yes{color:var(--good)} .roster .r-no{color:var(--wax)} .roster .r-maybe{color:var(--gold)}
 
-footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);
-  padding:8px env(safe-area-inset-right) calc(8px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
-.tabbar{max-width:460px;margin:0 auto;display:flex}
-.tabbar button{flex:1;border:0;background:none;color:var(--muted);font-family:var(--font-sc);
-  letter-spacing:.04em;font-size:.86rem;padding:8px 4px}
-.tabbar button:hover{background:none;color:var(--ink)}
-.tabbar button.on{color:var(--gold)}
-.spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--gold);
-  border-radius:50%;animation:s .8s linear infinite;margin:30px auto}
+/* ---- map tab ---- */
+.map-wrap{display:flex;flex-direction:column;flex:1;padding:0 16px 16px}
+.map-frame{width:100%;flex:1 1 auto;min-height:62vh;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+
+/* ---- bottom nav ---- */
+footer{position:fixed;left:0;right:0;bottom:0;background:rgba(16,20,26,.96);
+  border-top:1px solid var(--line);padding:8px env(safe-area-inset-right) calc(14px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+.tabbar{max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.tabbar button{position:relative;border:0;background:none;color:var(--muted);font:inherit;font-size:12px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;padding:4px}
+.tabbar button.on{color:var(--gold);font-weight:700}
+.tabbar .nbadge{position:absolute;top:4px;left:50%;margin-left:6px;width:9px;height:9px;
+  border-radius:50%;background:var(--wax);border:2px solid var(--bg)}
+
+.spin{width:22px;height:22px;border:3px solid var(--line2);border-top-color:var(--gold);
+  border-radius:50%;animation:s .8s linear infinite;margin:48px auto}
 @keyframes s{to{transform:rotate(360deg)}}
+.center{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 24px}
 </style>
 </head>
 <body>
@@ -156,31 +290,61 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
   const app = document.getElementById("app");
   const tabbar = document.getElementById("tabbar");
   const tabrow = document.getElementById("tabrow");
-  app.addEventListener("click",e=>{ if(e.target.closest(".dm-back")){ tab="account"; renderTab(); } });
   const configured = SUPABASE_URL.indexOf("YOUR-PROJECT")===-1 && SUPABASE_ANON.indexOf("YOUR-")===-1;
 
+  /* ---------- icons ---------- */
+  const P = {
+    lantern:'<path d="M11 4h6M14 4V2"></path><path d="M9 8h10l1.5 3v9L19 23H9l-1.5-3v-9z"></path><path d="M9 8l-1-2h12l-1 2"></path><path d="M14 12.5c1.6 1.6 2 3 0 5.5c-2-2.5-1.6-3.9 0-5.5z" fill="#e2aa4c" fill-opacity=".4"></path><path d="M10 26h8"></path>',
+    home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path>',
+    env:'<rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path>',
+    map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"></path><path d="M9 4v14M15 6v14"></path>',
+    scroll:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"></path><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"></path>',
+    shield:'<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"></path><path d="M9 12l2 2 4-4"></path>',
+    arrow:'<path d="M5 12h14M13 6l6 6-6 6"></path>',
+    cal:'<rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path>',
+    user:'<circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path>',
+    back:'<path d="M15 5l-7 7 7 7"></path>',
+    ext:'<path d="M7 17L17 7M9 7h8v8"></path>',
+    lock:'<rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path>'
+  };
+  function svg(name,o){ o=o||{};
+    return `<svg width="${o.w||24}" height="${o.h||24}" viewBox="${o.vb||'0 0 24 24'}" fill="${o.fill||'none'}" `
+      + `stroke="${o.stroke||'currentColor'}" stroke-width="${o.sw||1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`
+      + P[name] + `</svg>`; }
+  function gem(filled){ return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${filled?'#e2aa4c':'#5a636c'}" stroke-width="1.6" aria-hidden="true"><path d="M12 2l8 10-8 10-8-10z"></path></svg>`; }
+
+  /* ---------- helpers ---------- */
   const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const fmtDate = s => { if(!s) return ""; const d=new Date(s);
-    return d.toLocaleDateString(undefined,{month:"short",day:"numeric"})+" · "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}); };
-  // ISO -> value for <input type=datetime-local> in local time
+    return d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+" · "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}); };
   const toLocalInput = iso => { const d = iso?new Date(iso):new Date(); const p=n=>String(n).padStart(2,"0");
     return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes()); };
   const fromLocalInput = v => v ? new Date(v).toISOString() : null;
+  const firstName = n => (String(n||"champion").trim().split(/\s+/)[0] || "champion");
 
   if("serviceWorker" in navigator){
     window.addEventListener("load",()=>{ navigator.serviceWorker.register("./sw.js").catch(()=>{}); });
   }
 
   if(!window.supabase || !window.supabase.createClient){
-    app.innerHTML='<div class="notice">Couldn\'t load the Supabase library. Check your connection and reload.</div>'; return;
+    app.innerHTML='<div class="center"><div class="notice">Couldn\'t load the Supabase library. Check your connection and reload.</div></div>'; return;
   }
   if(!configured){
-    app.innerHTML='<div class="center"><p class="eyebrow">The Order of the Dawn Lantern</p><h1>The Lantern Post</h1>'+
+    app.innerHTML='<div class="center"><p class="eyebrow gold">The Order of the Dawn Lantern</p><h1 style="font-size:40px;margin:4px 0">The Lantern Post</h1>'+
       '<div class="notice" style="margin-top:16px">This copy isn\'t connected yet. Paste your Supabase <b>Project URL</b> and <b>publishable key</b> into the CONFIG block at the top of the file, then redeploy.</div></div>'; return;
   }
 
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
-  let me=null, profile=null, tab="post";
+  let me=null, profile=null, tab="hearth";
+
+  /* ---------- global click wiring ---------- */
+  app.addEventListener("click",e=>{
+    const go=e.target.closest("[data-go]");
+    if(go){ e.preventDefault(); tab=go.dataset.go; renderTab(); return; }
+    const lt=e.target.closest("[data-letter]");
+    if(lt){ e.preventDefault(); openLetter(lt.dataset.letter); return; }
+    if(e.target.closest(".dm-back")){ tab="account"; renderTab(); }
+  });
 
   init();
   async function init(){
@@ -196,68 +360,209 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
     if(error){ renderError(error.message); return; }
     profile = data;
     if(!profile){ renderClaim(); return; }
-    buildTabs(); tabbar.classList.remove("hidden"); tab="post"; renderTab();
+    buildTabs(); tabbar.classList.remove("hidden"); tab="hearth"; renderTab();
   }
 
-  /* ---------- tabs ---------- */
+  /* ---------- chrome: header + bottom nav ---------- */
+  function headerBar(){
+    return `<header class="appbar">
+      <button class="brand" data-go="hearth" aria-label="The Lantern Post — home">
+        ${svg('lantern',{w:28,h:28,vb:'0 0 28 28',stroke:'#e2aa4c',sw:1.6})}
+        <span class="wordmark">The Lantern Post</span>
+      </button>
+      <button class="avatar" data-go="account" aria-label="Account and DM tools">${svg('user',{w:20,h:20,sw:1.7})}</button>
+    </header>`;
+  }
+  const NAV=[["hearth","Hearth","home"],["post","Post","env"],["map","Map","map"],["chronicle","Chronicle","scroll"],["heroes","Heroes","shield"]];
   function buildTabs(){
-    const tabs = [["post","✉ Post"],["map","❖ Map"],["chronicle","❧ Chronicle"],["heroes","⚔ Heroes"],["account","☾ Account"]];
-    tabrow.innerHTML = tabs.map(([k,l])=>`<button data-tab="${k}">${l}</button>`).join("");
+    tabrow.innerHTML = NAV.map(([k,l,ic])=>`<button data-tab="${k}">${svg(ic,{w:24,h:24})}<span>${l}</span></button>`).join("");
     Array.from(tabrow.querySelectorAll("button")).forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; renderTab(); });
   }
+  function chrome(show,active){
+    tabbar.classList.toggle("hidden",!show);
+    Array.from(tabrow.querySelectorAll("button")).forEach(b=>b.classList.toggle("on",b.dataset.tab===active));
+  }
+  function setPostBadge(n){
+    const b=tabrow.querySelector('button[data-tab=post]'); if(!b) return;
+    let d=b.querySelector(".nbadge");
+    if(n>0){ if(!d){ d=document.createElement("span"); d.className="nbadge"; b.appendChild(d); } }
+    else if(d){ d.remove(); }
+  }
+
   function renderTab(){
-    Array.from(tabrow.querySelectorAll("button")).forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
-    if(tab==="post") renderInbox();
+    if(tab==="hearth") renderHearth();
+    else if(tab==="post") renderInbox();
     else if(tab==="map") renderMap();
     else if(tab==="chronicle") renderChronicle();
     else if(tab==="heroes") renderHeroes();
+    else if(tab==="account") renderAccount();
     else if(tab==="compose") renderCompose();
     else if(tab==="adventures") renderAdventures();
     else if(tab==="codes") renderCodes();
-    else renderAccount();
+    else renderHearth();
   }
 
-  /* ---------- map / chronicle / heroes ---------- */
-  function renderMap(){
-    app.innerHTML=`<div class="topbar"><div><p class="eyebrow">Calderra</p><h2>The realm</h2></div>
-      <a class="back" href="./map/" target="_blank" rel="noopener" style="flex:0 0 auto">Open full map ↗</a></div>
-      <iframe src="./map/" title="The Calderra map" style="width:100%;flex:1 1 auto;min-height:60vh;border:1px solid var(--line);border-radius:8px;background:var(--table)"></iframe>`;
+  /* ---------- shared bits ---------- */
+  function letterRow(l){
+    const u=!l.opened_at, ini=esc(((l.sender_name||"L").trim()[0]||"L"));
+    return `<button class="letter-item" data-letter="${l.id}">
+      <span class="li-ava ${u?"unread":"read"}" aria-hidden="true">${ini}</span>
+      <span style="flex:1;min-width:0">
+        <span class="li-sub"${u?"":' style="color:var(--dim)"'}>${esc(l.subject)}</span>
+        <span class="li-meta">${esc(l.sender_name||"")}${l.deliver_at?" · "+esc(fmtDate(l.deliver_at)):""}</span>
+      </span>
+      ${u?'<span class="li-dot" aria-label="Unread"></span>':""}
+    </button>`;
   }
-  function renderChronicle(){
-    app.innerHTML=`<div class="topbar"><div><p class="eyebrow">The Lantern Post</p><h2>Chronicle</h2></div></div>
-      <div class="card"><p class="muted" style="margin:0">The record of one-shots played — who answered the call, and which heroes they brought — will be gathered here. Coming soon.</p></div>`;
-  }
-  function renderHeroes(){
-    app.innerHTML=`<div class="topbar"><div><p class="eyebrow">The Lantern Post</p><h2>Heroes</h2></div></div>
-      <div class="card"><p class="muted" style="margin:0">Your roster of champions — their stats, spells and story — will live here. Coming soon.</p></div>`;
+  function postList(items){
+    if(!items.length) return '<p class="empty">No letters yet. The Order will write when you\'re needed.</p>';
+    return '<div class="post-list">'+items.map(letterRow).join("")+'</div>';
   }
 
-  /* ---------- auth ---------- */
+  /* ---------- HEARTH (home hub) ---------- */
+  async function renderHearth(){
+    chrome(true,"hearth");
+    app.innerHTML=headerBar()+'<div class="spin"></div>';
+
+    const advs=((await sb.from("adventures")
+      .select("id,number,title,act,region,level,genre,status,scheduled_at,public_record").order("number")).data)||[];
+    const { data:lettersData }=await sb.from("letters")
+      .select("id,subject,sender_name,deliver_at,opened_at,adventure_id").order("deliver_at",{ascending:false});
+    const L=lettersData||[];
+    const unread=L.filter(l=>!l.opened_at).length; setPostBadge(unread);
+
+    const announced=advs.filter(a=>a.status==="announced");
+    const scheduled=announced.filter(a=>a.scheduled_at).sort((a,b)=>new Date(a.scheduled_at)-new Date(b.scheduled_at));
+    const next=scheduled[0]||announced[0]||null;
+
+    let call=null, signup=null, deepLetter=null;
+    if(next){
+      call=(await sb.from("adventure_calls").select("cold_open,released_at").eq("adventure_id",next.id).maybeSingle()).data;
+      signup=(await sb.from("signups").select("rsvp,character_id").eq("adventure_id",next.id).eq("player_id",me.id).maybeSingle()).data;
+      deepLetter=L.find(l=>l.adventure_id===next.id)||null;
+    }
+    if(!deepLetter) deepLetter=L[0]||null;
+    const gems=((await sb.from("gems").select("revealed").eq("revealed",true)).data)||[];
+
+    /* next summons card */
+    let nextCard;
+    if(next){
+      const meta=[next.region,next.level!=null?("Level "+next.level):null,next.genre].filter(Boolean);
+      const metaHtml=meta.map(esc).join('<span class="sep" aria-hidden="true"> · </span>');
+      const teaser=(call&&call.cold_open)?`<p class="teaser">“${esc(call.cold_open)}”</p>`:"";
+      const when=next.scheduled_at?fmtDate(next.scheduled_at):"Time to be set";
+      const rsvpHtml=(signup)?`<div>
+        <p class="ask">Will you answer?</p>
+        <div class="rsvp" data-adv="${next.id}">${["yes","maybe","no"].map(v=>`<button data-v="${v}" class="${signup.rsvp===v?"on":""}">${v==="yes"?"I'm in":v==="maybe"?"Maybe":"Can't"}</button>`).join("")}</div>
+        <div class="ok" id="h-rsvp-msg" style="margin-top:6px"></div></div>`:"";
+      const read=deepLetter?`<a class="go-row" data-letter="${deepLetter.id}"><span>Read the full summons</span>${svg('arrow',{w:18,h:18,sw:2})}</a>`:"";
+      nextCard=`<section class="next-card" aria-label="Next summons">
+        <div class="next-hd">
+          <div class="next-tags"><span class="tag-wax">Next summons</span><span class="tag-dim">No. ${esc(String(next.number))}</span></div>
+          <h2 class="next-title">${esc(next.title)}</h2>
+        </div>
+        <div class="next-body">
+          ${metaHtml?`<div class="meta-line">${metaHtml}</div>`:""}
+          ${teaser}
+          <div class="when-row">${svg('cal',{w:22,h:22,stroke:'#e2aa4c',sw:1.7})}
+            <div style="flex:1"><div class="wt">${esc(when)}</div><div class="ws">${esc(next.region||"The Order will send word")}</div></div></div>
+          ${rsvpHtml}
+          ${read}
+        </div></section>`;
+    } else {
+      nextCard=`<section class="next-card"><div class="next-body" style="padding:18px 16px">
+        <p class="teaser" style="margin:0">No summons pending. The Order will call when you're needed.</p></div></section>`;
+    }
+
+    /* campaign */
+    const actLabels=[["Prologue","Prologue"],["I","Act I"],["II","Act II"],["III","Act III"]];
+    const playedActs=new Set(advs.filter(a=>a.status==="played").map(a=>String(a.act||"").trim()));
+    const curAct=next?String(next.act||"").trim():"";
+    const played=advs.filter(a=>a.status==="played").length, total=advs.length;
+    const last=advs.filter(a=>a.status==="played").sort((a,b)=>b.number-a.number)[0]||null;
+    const gemsTotal=3, gemsFound=Math.min(gems.length,gemsTotal);
+    const actBars=actLabels.map(([act])=>{
+      let bg=(act===curAct)?"linear-gradient(90deg,var(--gold) 45%,var(--line3) 45%)":(playedActs.has(act)?"var(--gold)":"var(--line3)");
+      return `<div class="bar" style="background:${bg}"></div>`; }).join("");
+    const actLabs=actLabels.map(([act,lab])=>`<span class="lab ${act===curAct?"cur":""}">${esc(lab)}</span>`).join("");
+    const gemsHtml=[0,1,2].map(i=>gem(i<gemsFound)).join("");
+    const campaignCard = total?`<div class="card">
+      <div class="acts">${actBars}${actLabs}</div>
+      <div class="stats" style="margin-top:14px">
+        <div class="stat"><div class="big">${played} <small>of ${total}</small></div><div class="cap">One-shots played</div></div>
+        <div class="stat"><div class="gems" aria-label="${gemsFound} of ${gemsTotal} gems recovered">${gemsHtml}</div><div class="cap">Sunfire gems found</div></div>
+      </div>
+      ${last?`<a class="go-row" style="border-top:1px solid var(--line);padding-top:12px;margin-top:14px" data-go="chronicle"><span>Last time: ${esc(last.title)}</span>${svg('arrow',{w:18,h:18,sw:2})}</a>`:""}
+    </div>`:"";
+    const mapDoor=`<button class="map-door" data-go="map" aria-label="Open the map of Calderra">
+      <span class="fill" aria-hidden="true"></span>
+      <span class="cap"><span><span class="md-t">The map of Calderra</span><span class="md-s">7 regions · 6 factions vying for the crown</span></span>${svg('ext',{w:22,h:22,sw:2})}</span>
+    </button>`;
+
+    const eyebrow=`Calderra${(next&&next.act)?(" · Act "+esc(next.act)):""}`;
+    app.innerHTML=headerBar()+`
+      <section class="greet"><p class="eyebrow">${eyebrow}</p>
+        <h1>The road calls, ${esc(firstName(profile.display_name))}.</h1></section>
+      ${nextCard}
+      <section class="sec-pad">
+        <div class="sec-row"><h2 class="sec-h">The Post ${unread?`<span class="pill-new">${unread} new</span>`:""}</h2>
+          <button class="link-btn" data-go="post">All letters</button></div>
+        ${postList(L.slice(0,2))}
+      </section>
+      <section class="sec-pad" style="padding-bottom:12px">
+        <h2 class="sec-h" style="margin:0 4px 10px">The Campaign</h2>
+        ${campaignCard}
+        ${mapDoor}
+      </section>`;
+    wireHearthRsvp(next);
+  }
+  function wireHearthRsvp(next){
+    const box=app.querySelector(".rsvp[data-adv]"); if(!box||!next) return;
+    Array.from(box.querySelectorAll("button")).forEach(btn=>btn.onclick=async()=>{
+      const msg=document.getElementById("h-rsvp-msg");
+      const { error }=await sb.rpc("set_rsvp",{p_adventure:next.id,p_rsvp:btn.dataset.v,p_character:null});
+      if(error){ if(msg){msg.className="err";msg.textContent=error.message;} return; }
+      Array.from(box.querySelectorAll("button")).forEach(b=>b.classList.toggle("on",b===btn));
+      if(msg){ msg.className="ok"; msg.textContent="Noted ✓"; }
+    });
+  }
+
+  /* ---------- auth / welcome ---------- */
   let authMode="signin";
   function renderAuth(){
     tabbar.classList.add("hidden");
-    app.innerHTML=`<div class="center"><p class="eyebrow">The Order of the Dawn Lantern</p><h1>The Lantern Post</h1>
-      <p class="muted">Your summons await, champion.</p>
-      <div class="tabs"><button id="t-signin" class="${authMode==="signin"?"on":""}">Sign in</button>
-      <button id="t-join" class="${authMode==="join"?"on":""}">Join</button></div>
-      <div id="auth-form"></div></div>`;
+    const join=authMode==="join";
+    app.innerHTML=`<div style="position:relative;padding:72px 24px 0;display:flex;flex-direction:column;align-items:center;text-align:center">
+        <span aria-hidden="true" style="width:72px;height:72px;border-radius:50%;background:var(--inset);border:1px solid var(--gold-deep);display:grid;place-items:center;box-shadow:0 0 40px rgba(226,170,76,.35)">
+          ${svg('lantern',{w:38,h:38,vb:'0 0 28 28',stroke:'#e2aa4c',sw:1.5})}</span>
+        <p class="eyebrow gold" style="margin:18px 0 0;font-family:var(--font-sc)">The Order of the Dawn Lantern</p>
+        <h1 style="font-size:44px;line-height:1.05;margin:4px 0 6px">The Lantern Post</h1>
+        <p style="margin:0;font-family:var(--font-display);font-style:italic;font-size:18px;color:var(--dim)">Your summons await, champion.</p>
+      </div>
+      <div style="padding:28px 20px 0">
+        <div class="seg" role="tablist" aria-label="Sign in or join">
+          <button role="tab" aria-selected="${!join}" class="${join?"":"on"}" id="t-signin">Sign in</button>
+          <button role="tab" aria-selected="${join}" class="${join?"on":""}" id="t-join">Join with a code</button>
+        </div>
+        <div id="auth-form"></div>
+      </div>`;
     document.getElementById("t-signin").onclick=()=>{authMode="signin";renderAuth();};
     document.getElementById("t-join").onclick=()=>{authMode="join";renderAuth();};
-    document.getElementById("auth-form").innerHTML = authMode==="signin"?signinForm():joinForm();
-    if(authMode==="signin") wireSignin(); else wireJoin();
+    document.getElementById("auth-form").innerHTML = join?joinForm():signinForm();
+    if(join) wireJoin(); else wireSignin();
   }
-  function signinForm(){ return `<div class="card">
-    <label>Email</label><input id="s-email" type="email" autocomplete="email">
-    <label>Password</label><input id="s-pass" type="password" autocomplete="current-password">
-    <div style="margin-top:14px"><button class="primary" id="s-go" style="width:100%">Sign in</button></div>
-    <div id="s-msg"></div></div>`; }
-  function joinForm(){ return `<div class="card">
-    <label>Your name (as the table knows you)</label><input id="j-name" type="text" autocomplete="name">
-    <label>Email</label><input id="j-email" type="email" autocomplete="email">
-    <label>Password</label><input id="j-pass" type="password" autocomplete="new-password">
-    <label>Join code</label><input id="j-code" type="text" autocomplete="off" placeholder="LANTERN-XXXX">
-    <div style="margin-top:14px"><button class="primary" id="j-go" style="width:100%">Take up the lantern</button></div>
-    <div id="j-msg"></div></div>`; }
+  function signinForm(){ return `<form onsubmit="return false">
+    <label for="s-email">Email</label><input id="s-email" type="email" autocomplete="email">
+    <label for="s-pass">Password</label><input id="s-pass" type="password" autocomplete="current-password">
+    <div style="margin-top:16px"><button class="primary" id="s-go">Open my post</button></div>
+    <div id="s-msg"></div></form>`; }
+  function joinForm(){ return `<form onsubmit="return false">
+    <label for="j-name">Your name, as the table knows you</label><input id="j-name" type="text" autocomplete="name">
+    <label for="j-email">Email</label><input id="j-email" type="email" autocomplete="email">
+    <label for="j-pass">Password</label><input id="j-pass" type="password" autocomplete="new-password">
+    <label for="j-code">Join code from your DM</label><input id="j-code" type="text" autocomplete="off" placeholder="LANTERN-XXXX" style="letter-spacing:.08em;text-transform:uppercase">
+    <div style="margin-top:16px"><button class="primary" id="j-go">Take up the lantern</button></div>
+    <div id="j-msg"></div></form>`; }
   function wireSignin(){
     const go=document.getElementById("s-go"), msg=document.getElementById("s-msg");
     go.onclick=async()=>{
@@ -296,13 +601,14 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
   /* ---------- claim gate ---------- */
   function renderClaim(){
     tabbar.classList.add("hidden");
-    app.innerHTML=`<div class="center"><p class="eyebrow">One more step</p><h1>Enter your code</h1>
-      <p class="muted">You're signed in, but you haven't joined a table yet.</p>
-      <div class="card"><label>Your name</label><input id="c-name" type="text">
-      <label>Join code</label><input id="c-code" type="text" placeholder="LANTERN-XXXX">
-      <div style="margin-top:14px"><button class="primary" id="c-go" style="width:100%">Join</button></div>
+    app.innerHTML=`<div class="pad"><p class="eyebrow gold">One more step</p>
+      <h1 style="font-size:36px;margin:4px 0 6px">Enter your code</h1>
+      <p class="muted" style="margin:0 0 14px">You're signed in, but you haven't joined a table yet.</p>
+      <div class="card"><label for="c-name">Your name</label><input id="c-name" type="text">
+      <label for="c-code">Join code</label><input id="c-code" type="text" placeholder="LANTERN-XXXX">
+      <div style="margin-top:16px"><button class="primary" id="c-go">Join</button></div>
       <div id="c-msg"></div></div>
-      <button class="ghost" id="c-out" style="width:100%">Sign out</button></div>`;
+      <button class="ghost" id="c-out">Sign out</button></div>`;
     document.getElementById("c-out").onclick=()=>sb.auth.signOut();
     const go=document.getElementById("c-go"), msg=document.getElementById("c-msg");
     go.onclick=async()=>{
@@ -316,28 +622,23 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
     };
   }
 
-  /* ---------- inbox ---------- */
+  /* ---------- inbox (Post tab) ---------- */
   async function renderInbox(){
-    app.innerHTML='<div class="spin"></div>';
+    chrome(true,"post");
+    app.innerHTML=headerBar()+'<div class="spin"></div>';
     const { data:letters, error }=await sb.from("letters")
       .select("id,subject,sender_name,deliver_at,opened_at,adventure_id").order("deliver_at",{ascending:false});
     if(error){ renderError(error.message); return; }
-    let nextHtml="";
-    const { data:adv }=await sb.from("adventures").select("title,scheduled_at").eq("status","announced")
-      .not("scheduled_at","is",null).order("scheduled_at",{ascending:true}).limit(1);
-    if(adv&&adv.length) nextHtml=`<div class="next"><b>Next game</b> · ${esc(adv[0].title)} — ${esc(fmtDate(adv[0].scheduled_at))}</div>`;
-    let list;
-    if(!letters.length){ list='<p class="muted" style="margin-top:30px;text-align:center">No letters yet. The Order will write when you\'re needed.</p>'; }
-    else list=letters.map(l=>{ const u=!l.opened_at; return `<button class="letter-item ${u?"unopened":""}" data-id="${l.id}">
-      <span class="seal ${u?"":"open"}">${u?"✦":"◦"}</span>
-      <span style="flex:1;min-width:0"><span class="li-sub">${esc(l.subject)}${u?'<span class="dot"></span>':""}</span>
-      <span class="li-meta">${esc(l.sender_name)} · ${esc(fmtDate(l.deliver_at))}</span></span></button>`; }).join("");
-    app.innerHTML=`<div class="topbar"><div><p class="eyebrow">The Lantern Post</p><h2>Your letters</h2></div></div>${nextHtml}${list}`;
-    Array.from(app.querySelectorAll(".letter-item")).forEach(b=>b.onclick=()=>openLetter(b.dataset.id));
+    const L=letters||[]; const unread=L.filter(l=>!l.opened_at).length; setPostBadge(unread);
+    app.innerHTML=headerBar()+`
+      <section class="phead"><p class="eyebrow">The Order of the Dawn Lantern</p>
+        <h1>The Post ${unread?`<span class="pill-new">${unread} new</span>`:""}</h1></section>
+      <section class="sec-pad" style="padding-top:14px">${postList(L)}</section>`;
   }
 
   /* ---------- letter ---------- */
   async function openLetter(id){
+    chrome(false,null);
     app.innerHTML='<div class="spin"></div>';
     await sb.rpc("open_letter",{p_letter:id});
     const { data:l, error }=await sb.from("letters").select("*").eq("id",id).maybeSingle();
@@ -345,35 +646,63 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
     const { data:rep }=await sb.from("letter_replies").select("body").eq("letter_id",id).maybeSingle();
     let adv=null,signup=null,chars=[];
     if(l.adventure_id){
-      adv=(await sb.from("adventures").select("title,status").eq("id",l.adventure_id).maybeSingle()).data;
+      adv=(await sb.from("adventures").select("number,title,level,status,scheduled_at").eq("id",l.adventure_id).maybeSingle()).data;
       signup=(await sb.from("signups").select("rsvp,character_id").eq("adventure_id",l.adventure_id).eq("player_id",me.id).maybeSingle()).data;
       chars=(await sb.from("characters").select("id,name,class,level").eq("owner_id",me.id).eq("status","active").order("name")).data||[];
     }
-    const rsvpBlock=(adv&&adv.status==="announced"&&signup)?`<div class="card">
-      <label>Will you answer the call?</label>
-      <div class="rsvp" id="rsvp">${["yes","maybe","no"].map(v=>`<button data-v="${v}" class="${signup.rsvp===v?"on":""}">${v[0].toUpperCase()+v.slice(1)}</button>`).join("")}</div>
-      ${chars.length?`<label>Bring which hero?</label><select id="pc"><option value="">— choose —</option>
+
+    const canRsvp = adv&&adv.status==="announced"&&signup;
+    const rsvpCard = canRsvp?`<div class="card">
+      <div class="advmini"><span class="n">${esc(String(adv.number))}</span>
+        <div><div class="t">${esc(adv.title)}</div><div class="s">${esc(fmtDate(adv.scheduled_at)||"")}${adv.level!=null?" · Level "+adv.level:""}</div></div></div>
+      <div class="rsvp" id="rsvp" style="margin-top:14px">${["yes","maybe","no"].map(v=>`<button data-v="${v}" class="${signup.rsvp===v?"on":""}">${v==="yes"?"I'm in":v==="maybe"?"Maybe":"Can't"}</button>`).join("")}</div>
+      ${chars.length?`<label for="pc">Which hero answers?</label><select id="pc"><option value="">— choose —</option>
         ${chars.map(c=>`<option value="${c.id}" ${signup.character_id===c.id?"selected":""}>${esc(c.name)} (${esc(c.class)} ${c.level})</option>`).join("")}</select>`:""}
       <div id="rsvp-msg"></div></div>`:"";
-    const questionBlock=l.question?`<div class="card"><p class="from">A question for you</p>
-      <p class="question">${esc(l.question)}</p>
-      <textarea id="reply" placeholder="Your answer…">${esc(rep?rep.body:"")}</textarea>
-      <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
-      <button class="primary" id="reply-go">${rep?"Update answer":"Send answer"}</button><span id="reply-msg"></span></div></div>`:"";
-    app.innerHTML=`<button class="back" id="back">← All letters</button>
-      <div class="parchment"><p class="from">${esc(l.sender_name)}</p><h2>${esc(l.subject)}</h2>
-      <p class="muted" style="font-size:.82rem;margin:0">${esc(fmtDate(l.deliver_at))}</p>
-      <div class="body-text">${esc(l.body)}</div></div>${rsvpBlock}${questionBlock}`;
-    document.getElementById("back").onclick=renderInbox;
+
+    const qBlock = l.question?`<div class="pq"><p class="lbl">A question for you</p><p class="question">${esc(l.question)}</p></div>`:"";
+    const replyLabel = l.question?"Write back, in character":"Write back";
+
+    app.innerHTML=`
+      <header class="l-head">
+        <button class="iconbtn" id="back" aria-label="Back">${svg('back',{w:22,h:22,sw:2})}</button>
+        <div class="meta"><div class="t">The Post</div><div class="s">${esc(fmtDate(l.deliver_at)||"")}</div></div>
+      </header>
+      <article class="parchment">
+        <div class="wax" aria-hidden="true">${svg('lantern',{w:24,h:24,vb:'0 0 28 28',stroke:'#f3d9b1',sw:1.8})}</div>
+        <p class="from">From ${esc(l.sender_name)}</p>
+        <h2>${esc(l.subject)}</h2>
+        <div class="body-text">${esc(l.body)}</div>
+        ${qBlock}
+      </article>
+      <section class="respond">
+        <h2>Your answer</h2>
+        ${rsvpCard}
+        <div>
+          <label for="reply">${replyLabel}</label>
+          <textarea id="reply" class="reply-ta" placeholder="My lady Maren…">${esc(rep?rep.body:"")}</textarea>
+          <p class="muted" style="margin:6px 4px 0;font-size:13px">Only the DM reads your reply.</p>
+        </div>
+      </section>
+      <div class="sticky-bar">
+        <button class="ghost later" id="later">Later</button>
+        <button class="primary send" id="reply-go">${rep?"Update reply":"Seal &amp; send reply"}</button>
+      </div>`;
+
+    document.getElementById("back").onclick=()=>{ tab="post"; renderTab(); };
+    document.getElementById("later").onclick=()=>{ tab="post"; renderTab(); };
+
     const reply=document.getElementById("reply-go");
-    if(reply) reply.onclick=async()=>{
-      const body=document.getElementById("reply").value.trim(), msg=document.getElementById("reply-msg");
-      if(!body){ msg.innerHTML='<span class="err">Write something first.</span>'; return; }
+    reply.onclick=async()=>{
+      const body=document.getElementById("reply").value.trim();
+      if(!body){ flash("Write something first.",true); return; }
       reply.disabled=true;
       const { error }=await sb.from("letter_replies").upsert({letter_id:id,body});
       reply.disabled=false;
-      msg.innerHTML=error?`<span class="err">${esc(error.message)}</span>`:'<span class="ok">Sent ✓</span>';
+      if(error){ flash(error.message,true); return; }
+      reply.textContent="Sent ✓"; setTimeout(()=>{ reply.innerHTML="Update reply"; },1400);
     };
+
     const rsvp=document.getElementById("rsvp");
     if(rsvp){
       Array.from(rsvp.querySelectorAll("button")).forEach(btn=>btn.onclick=async()=>{
@@ -388,20 +717,112 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
         await sb.rpc("set_rsvp",{p_adventure:l.adventure_id,p_rsvp:on.dataset.v,p_character:pcEl.value||null});
         document.getElementById("rsvp-msg").innerHTML='<span class="ok">Noted ✓</span>'; };
     }
+    function flash(m,bad){ const r=document.getElementById("reply-go"); const t=r.innerHTML;
+      r.textContent=m; r.style.background=bad?"var(--wax)":""; setTimeout(()=>{ r.innerHTML=t; r.style.background=""; },1600); }
+  }
+
+  /* ---------- map ---------- */
+  function renderMap(){
+    chrome(true,"map");
+    app.innerHTML=headerBar()+`
+      <section class="phead" style="display:flex;align-items:flex-end;justify-content:space-between">
+        <div><p class="eyebrow">Calderra</p><h1 style="font-size:30px">The realm</h1></div>
+        <a href="./map/" target="_blank" rel="noopener" style="font-size:14px;display:inline-flex;align-items:center;gap:4px;padding-bottom:4px">Full map ${svg('ext',{w:16,h:16,sw:2})}</a>
+      </section>
+      <div class="map-wrap"><iframe class="map-frame" src="./map/" title="The Calderra map"></iframe></div>`;
+  }
+
+  /* ---------- chronicle ---------- */
+  async function renderChronicle(){
+    chrome(true,"chronicle");
+    app.innerHTML=headerBar()+'<div class="spin"></div>';
+    const advs=((await sb.from("adventures")
+      .select("id,number,title,act,region,level,status,scheduled_at,public_record").order("number")).data)||[];
+    let calls={};
+    try{ const cr=(await sb.from("adventure_calls").select("adventure_id,cold_open,released_at")).data||[];
+      cr.forEach(c=>{ if(c.released_at) calls[c.adventure_id]=c.cold_open; }); }catch(e){}
+
+    let items="";
+    if(!advs.length){
+      items='<p class="empty" style="margin-left:4px">The chronicle opens once the first tale is played.</p>';
+    } else {
+      const next=advs.filter(a=>a.status==="announced").sort((a,b)=>new Date(a.scheduled_at||0)-new Date(b.scheduled_at||0))[0];
+      const nextId=next?next.id:null;
+      let lastAct=null; const rows=[];
+      advs.forEach(a=>{
+        const act=String(a.act||"").trim();
+        if(act && act!==lastAct){ lastAct=act; rows.push(`<li class="tl-act ${next&&String(next.act||"").trim()===act?"cur":""}">${esc(act==="I"||act==="II"||act==="III"?"Act "+act:act)}</li>`); }
+        let kind="coming", nodeCls="coming", klabel="Coming", body="";
+        if(a.status==="played"){ kind="played"; nodeCls="played"; klabel="Played"; body=a.public_record?`<p>${esc(a.public_record)}</p>`:""; }
+        else if(a.id===nextId){ kind="next"; nodeCls="next"; klabel="Next"; body=`<p>${esc(fmtDate(a.scheduled_at)||"Time to be set")}</p>`; }
+        else { body=calls[a.id]?`<p class="q">“${esc(calls[a.id])}”</p>`:""; }
+        const region=a.region?" · "+esc(a.region):"";
+        const lvl=a.level!=null?" · Lv "+a.level:"";
+        const inner=`<div class="tl-k ${nodeCls}">${klabel}${region}${kind!=="played"?lvl:""}</div>
+          <h3${kind==="coming"?' style="color:var(--dim)"':""}>${esc(a.title)}</h3>${body}`;
+        const card = (kind==="next")
+          ? `<a class="tl-card next" href="#" ${nextId?`data-letter-adv="${a.id}"`:""}>${inner}</a>`
+          : `<div class="tl-card ${kind==="coming"?"coming":""}">${inner}</div>`;
+        rows.push(`<li class="tl-item"><span class="tl-node ${nodeCls}">${esc(String(a.number))}</span>${card}</li>`);
+      });
+      items=`<span class="tl-rail" aria-hidden="true"></span>`+rows.join("");
+    }
+
+    app.innerHTML=headerBar()+`
+      <section class="phead"><p class="eyebrow">The road to the Council of Banners</p>
+        <h1>Chronicle</h1>
+        <p class="lede">Six months ago the Last Sun died without an heir, and the Sunfire Crown's three gems were scattered. In a year, the Council names a successor.</p></section>
+      <ol class="timeline">${items}</ol>`;
+  }
+
+  /* ---------- heroes (stub) ---------- */
+  function renderHeroes(){
+    chrome(true,"heroes");
+    app.innerHTML=headerBar()+`
+      <section class="phead"><p class="eyebrow">Your champions</p><h1>Heroes</h1></section>
+      <section class="sec-pad" style="padding-top:14px">
+        <div class="card"><p class="sec">Coming soon</p>
+        <p class="muted" style="margin:0">Your roster of heroes — their stats, spells and story — will gather here, ready to answer the next summons.</p></div>
+      </section>`;
+  }
+
+  /* ---------- account ---------- */
+  function renderAccount(){
+    chrome(true,null);
+    const dm = profile.role==="dm" ? `<div class="card"><p class="sec">Dungeon Master</p>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="ghost" id="dm-compose">Compose a summons</button>
+        <button class="ghost" id="dm-adv">One-shots</button>
+        <button class="ghost" id="dm-codes">Players &amp; codes</button>
+      </div></div>` : "";
+    app.innerHTML=headerBar()+`<div class="pad" style="padding-top:18px">
+      <p class="eyebrow">The Lantern Post</p><h1 style="font-size:32px;margin:4px 0 14px">Account</h1>
+      <div class="card"><p style="margin:0 0 4px;font-family:var(--font-display);font-size:22px">${esc(profile.display_name)}</p>
+      <p class="muted" style="margin:0">${esc(me.email)} · ${profile.role==="dm"?"Dungeon Master":"Player"}</p></div>
+      ${dm}
+      <button class="ghost" id="out">Sign out</button></div>`;
+    if(profile.role==="dm"){
+      document.getElementById("dm-compose").onclick=()=>{ tab="compose"; renderTab(); };
+      document.getElementById("dm-adv").onclick=()=>{ tab="adventures"; renderTab(); };
+      document.getElementById("dm-codes").onclick=()=>{ tab="codes"; renderTab(); };
+    }
+    document.getElementById("out").onclick=()=>sb.auth.signOut();
   }
 
   /* ========== DM: COMPOSE ========== */
   async function renderCompose(){
-    app.innerHTML='<div class="spin"></div>';
+    chrome(false,null);
+    app.innerHTML='<div class="pad"><div class="spin"></div></div>';
     const members=(await sb.from("profiles").select("id,display_name,role").order("display_name")).data||[];
     const advs=(await sb.from("adventures").select("id,number,title,status").order("number")).data||[];
-    app.innerHTML=`<button class="back dm-back">← Account</button>
-      <div class="topbar"><div><p class="eyebrow">Dungeon Master</p><h2>Compose a summons</h2></div></div>
+    app.innerHTML=`<div class="pad">
+      <button class="back dm-back">${svg('back',{w:18,h:18,sw:2})} Account</button>
+      <div class="topbar"><div><p class="eyebrow gold">Dungeon Master</p><h2>Compose a summons</h2></div></div>
       <div class="card">
         <label>One-shot (optional)</label>
         <select id="co-adv"><option value="">— none —</option>
           ${advs.map(a=>`<option value="${a.id}">#${a.number} ${esc(a.title)} (${a.status})</option>`).join("")}</select>
-        <div class="inline" id="co-signup-wrap" style="display:none"><input type="checkbox" id="co-signup" checked><label>Also sign recipients up for this one-shot</label></div>
+        <div class="inline" id="co-signup-wrap" style="display:none"><input type="checkbox" id="co-signup" checked><label for="co-signup">Also sign recipients up for this one-shot</label></div>
 
         <label>From</label><input id="co-sender" type="text" value="Ser Maren Aldwyn">
         <label>Subject</label><input id="co-subject" type="text" placeholder="A summons to…">
@@ -419,9 +840,9 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
 
         <div id="co-questions"></div>
 
-        <div style="margin-top:14px"><button class="primary" id="co-go" style="width:100%">Send summons</button></div>
+        <div style="margin-top:16px"><button class="primary" id="co-go">Send summons</button></div>
         <div id="co-msg"></div>
-      </div>`;
+      </div></div>`;
 
     const advSel=document.getElementById("co-adv"), signupWrap=document.getElementById("co-signup-wrap");
     advSel.onchange=()=>{ signupWrap.style.display = advSel.value?"flex":"none"; };
@@ -432,7 +853,7 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
     const qbox=document.getElementById("co-questions");
     function renderQuestions(){
       const checked=Array.from(app.querySelectorAll(".co-r:checked"));
-      qbox.innerHTML = checked.length?`<label>A question for each (optional — use it at the table)</label>`+
+      qbox.innerHTML = checked.length?`<label>A question for each (optional)</label>`+
         checked.map(c=>`<div class="qrow"><div class="qn">${esc(c.dataset.name)}</div>
           <input type="text" class="co-q" data-for="${c.value}" placeholder="What do you owe, and to whom?"></div>`).join(""):"";
     }
@@ -471,16 +892,18 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
 
   /* ========== DM: ONE-SHOTS ========== */
   async function renderAdventures(){
-    app.innerHTML='<div class="spin"></div>';
+    chrome(false,null);
+    app.innerHTML='<div class="pad"><div class="spin"></div></div>';
     const advs=(await sb.from("adventures").select("*").order("number")).data||[];
-    app.innerHTML=`<button class="back dm-back">← Account</button>
-      <div class="topbar"><div><p class="eyebrow">Dungeon Master</p><h2>One-shots</h2></div>
-      <button class="ghost" id="adv-new">+ New</button></div>
+    app.innerHTML=`<div class="pad">
+      <button class="back dm-back">${svg('back',{w:18,h:18,sw:2})} Account</button>
+      <div class="topbar"><div><p class="eyebrow gold">Dungeon Master</p><h2>One-shots</h2></div>
+      <button class="ghost" id="adv-new" style="width:auto">+ New</button></div>
       ${advs.length?advs.map(a=>`<button class="adv-item ${a.status}" data-id="${a.id}">
         <span class="adv-n">${a.number}</span>
         <span style="flex:1;min-width:0"><span class="li-sub">${esc(a.title)}</span>
         <span class="li-meta">${esc(a.region||"")}${a.scheduled_at?" · "+esc(fmtDate(a.scheduled_at)):""}</span></span>
-        <span class="badge">${a.status}</span></button>`).join(""):'<p class="muted">No one-shots yet. Tap + New.</p>'}`;
+        <span class="badge">${a.status}</span></button>`).join(""):'<p class="muted">No one-shots yet. Tap + New.</p>'}</div>`;
     document.getElementById("adv-new").onclick=async()=>{
       const next=advs.length?Math.max.apply(null,advs.map(a=>a.number))+1:1;
       const { data, error }=await sb.from("adventures").insert({number:next,title:"New one-shot",act:"I",level:4,region:""}).select().maybeSingle();
@@ -491,7 +914,8 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
   }
 
   async function editAdventure(id){
-    app.innerHTML='<div class="spin"></div>';
+    chrome(false,null);
+    app.innerHTML='<div class="pad"><div class="spin"></div></div>';
     const a=(await sb.from("adventures").select("*").eq("id",id).maybeSingle()).data;
     if(!a){ renderError("One-shot not found."); return; }
     const call=(await sb.from("adventure_calls").select("*").eq("adventure_id",id).maybeSingle()).data;
@@ -502,7 +926,8 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
       return `<tr><td>${esc(nm)}</td><td class="r-${r.rsvp}">${esc(r.rsvp)}</td><td class="muted">${esc(pc)}</td></tr>`;
     }).join("")}</tbody></table>`:'<p class="muted">No signups yet. They\'re added when you send a summons linked to this one-shot.</p>';
 
-    app.innerHTML=`<button class="back" id="back">← All one-shots</button>
+    app.innerHTML=`<div class="pad">
+      <button class="back" id="back">${svg('back',{w:18,h:18,sw:2})} All one-shots</button>
       <div class="card">
         <p class="sec">One-shot #${a.number}</p>
         <label>Title</label><input id="a-title" value="${esc(a.title)}">
@@ -517,10 +942,10 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
       <div class="card">
         <p class="sec">The call (teaser)</p>
         <textarea id="a-cold" placeholder="The garrison left a week ago…">${esc(call?call.cold_open:"")}</textarea>
-        <div class="inline"><input type="checkbox" id="a-released" ${call&&call.released_at?"checked":""}><label>Released to players</label></div>
-        <div style="margin-top:8px"><button class="ghost" id="a-callsave">Save teaser</button> <span id="a-callmsg"></span></div>
+        <div class="inline"><input type="checkbox" id="a-released" ${call&&call.released_at?"checked":""}><label for="a-released">Released to players</label></div>
+        <div style="margin-top:8px"><button class="ghost" id="a-callsave" style="width:auto">Save teaser</button> <span id="a-callmsg"></span></div>
       </div>
-      <div class="card"><p class="sec">Who's coming</p>${rosterHtml}</div>`;
+      <div class="card"><p class="sec">Who's coming</p>${rosterHtml}</div></div>`;
 
     document.getElementById("back").onclick=renderAdventures;
     document.getElementById("a-save").onclick=async()=>{
@@ -547,7 +972,7 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
 
   /* ========== DM: PLAYERS & CODES ========== */
   function genCode(){
-    const s="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // skip ambiguous chars
+    const s="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
     let r=""; for(let i=0;i<4;i++) r+=s[Math.floor(Math.random()*s.length)];
     return "LANTERN-"+r;
   }
@@ -561,17 +986,19 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
       return `<div class="recip">
         <span class="name"><span class="li-sub" style="font-size:1rem">${esc(c.code)}${spent?' <span class="badge">spent</span>':""}</span>
         <span class="li-meta">${esc(c.label||"—")} · ${esc(c.role)} · ${esc(uses)} · ${esc(exp)}</span></span>
-        <button class="ghost ci-copy" data-code="${esc(c.code)}" style="flex:0 0 auto;padding:6px 10px">Copy</button>
-        <button class="ghost ci-del" data-code="${esc(c.code)}" style="flex:0 0 auto;padding:6px 10px">Revoke</button>
+        <button class="ghost ci-copy" data-code="${esc(c.code)}" style="width:auto;min-height:40px;padding:0 12px">Copy</button>
+        <button class="ghost ci-del" data-code="${esc(c.code)}" style="width:auto;min-height:40px;padding:0 12px">Revoke</button>
       </div>`;
     }).join("");
   }
   async function renderCodes(){
-    app.innerHTML='<div class="spin"></div>';
+    chrome(false,null);
+    app.innerHTML='<div class="pad"><div class="spin"></div></div>';
     const codes=(await sb.from("invites").select("*").order("code")).data||[];
     const members=(await sb.from("profiles").select("id,display_name,role").order("display_name")).data||[];
-    app.innerHTML=`<button class="back dm-back">← Account</button>
-      <div class="topbar"><div><p class="eyebrow">Dungeon Master</p><h2>Players &amp; codes</h2></div></div>
+    app.innerHTML=`<div class="pad">
+      <button class="back dm-back">${svg('back',{w:18,h:18,sw:2})} Account</button>
+      <div class="topbar"><div><p class="eyebrow gold">Dungeon Master</p><h2>Players &amp; codes</h2></div></div>
       <div class="card">
         <p class="sec">Mint a join code</p>
         <label>Label (optional — who it's for)</label><input id="ci-label" type="text" placeholder="e.g. Tomas">
@@ -581,17 +1008,17 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
         </div>
         <label>Expires (blank = never)</label><input id="ci-exp" type="datetime-local">
         <label>Code</label>
-        <div class="row" style="align-items:flex-end">
+        <div class="row" style="align-items:center">
           <input id="ci-code" type="text" value="${genCode()}" style="flex:1">
-          <button class="ghost" id="ci-regen" title="New code" style="flex:0 0 auto">↻</button>
+          <button class="ghost" id="ci-regen" title="New code" style="width:auto;flex:0 0 auto">↻</button>
         </div>
-        <div style="margin-top:14px"><button class="primary" id="ci-go" style="width:100%">Mint code</button></div>
+        <div style="margin-top:16px"><button class="primary" id="ci-go">Mint code</button></div>
         <div id="ci-msg"></div>
       </div>
       <div class="card"><p class="sec">Active codes</p><div id="codes-list">${codesHtml(codes)}</div></div>
       <div class="card"><p class="sec">Members</p>
         ${members.length?`<table class="roster"><tbody>${members.map(m=>`<tr><td>${esc(m.display_name)}</td><td class="muted">${esc(m.role==="dm"?"Dungeon Master":"Player")}</td></tr>`).join("")}</tbody></table>`:'<p class="muted">No members yet.</p>'}
-      </div>`;
+      </div></div>`;
 
     document.getElementById("ci-regen").onclick=()=>{ document.getElementById("ci-code").value=genCode(); };
     wireCodeButtons();
@@ -623,7 +1050,7 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
   function wireCodeButtons(){
     Array.from(app.querySelectorAll(".ci-copy")).forEach(b=>b.onclick=async()=>{
       try{ await navigator.clipboard.writeText(b.dataset.code); const t=b.textContent; b.textContent="Copied ✓"; setTimeout(()=>{b.textContent=t;},1200); }
-      catch(e){ /* clipboard blocked (e.g. file://) — no-op */ }
+      catch(e){ /* clipboard blocked */ }
     });
     Array.from(app.querySelectorAll(".ci-del")).forEach(b=>b.onclick=async()=>{
       if(!confirm("Revoke "+b.dataset.code+"? Anyone who hasn't used it won't be able to join with it.")) return;
@@ -634,29 +1061,11 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-t
     });
   }
 
-  /* ---------- account ---------- */
-  function renderAccount(){
-    const dm = profile.role==="dm" ? `<div class="card"><p class="sec">Dungeon Master</p>
-      <div class="row" style="flex-direction:column;gap:8px">
-        <button id="dm-compose">✒ Compose a summons</button>
-        <button id="dm-adv">⚔ One-shots</button>
-        <button id="dm-codes">⚷ Players &amp; codes</button>
-      </div></div>` : "";
-    app.innerHTML=`<div class="topbar"><div><p class="eyebrow">The Lantern Post</p><h2>Account</h2></div></div>
-      <div class="card"><p style="margin:0 0 4px"><b>${esc(profile.display_name)}</b></p>
-      <p class="muted" style="margin:0">${esc(me.email)} · ${profile.role==="dm"?"Dungeon Master":"Player"}</p></div>
-      ${dm}
-      <button class="ghost" id="out" style="width:100%">Sign out</button>`;
-    if(profile.role==="dm"){
-      document.getElementById("dm-compose").onclick=()=>{ tab="compose"; renderTab(); };
-      document.getElementById("dm-adv").onclick=()=>{ tab="adventures"; renderTab(); };
-      document.getElementById("dm-codes").onclick=()=>{ tab="codes"; renderTab(); };
-    }
-    document.getElementById("out").onclick=()=>sb.auth.signOut();
+  function renderError(m){
+    chrome(false,null);
+    app.innerHTML=`<div class="pad"><div class="notice">${esc(m)}</div><button class="ghost" id="r">Reload</button></div>`;
+    document.getElementById("r").onclick=()=>location.reload();
   }
-
-  function renderError(m){ app.innerHTML=`<div class="notice">${esc(m)}</div><button class="ghost" id="r" style="width:100%">Reload</button>`;
-    document.getElementById("r").onclick=()=>location.reload(); }
 })();
 </script>
 </body>
