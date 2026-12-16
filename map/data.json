@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-14",
+  "generated": "2026-12-15",
   "intro": "Six months ago, Emperor Castellan VII, the Last Sun, died without an heir. That same night the Sunfire Crown vanished from his brow, and its three gems were scattered. The legions went home, and every duke, guild and warlord with an army began calling themselves the rightful successor. By imperial law, the next ruler will be named at the Council of Banners in Solace, one year after the emperor's death.",
   "realm_peace": 4,
   "acts": [
@@ -74,7 +74,7 @@
       "genre": "Swashbuckling sea chase",
       "spotlight": "Face, sneak",
       "status": "next",
-      "cold_open": "The Saltreach Compact will pay a fortune to whoever sinks the Black Gull. Her captain swears he's protecting the coast, not raiding it.",
+      "cold_open": "The Saltreach Compact will pay a fortune to whoever sinks the Black Gull. Her captain, Jory Vane, has been sending the coast's grain to the bottom with winter coming, and the Compact wants him off their waters for good.",
       "sealed": false,
       "public_record": null,
       "date": null,
