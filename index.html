@@ -215,7 +215,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 .chip{min-height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--line2);
   background:transparent;color:var(--ink);font:inherit;font-size:14px}
 .chip.on{border-color:var(--gold);background:var(--gold-bg);color:var(--gold);font-weight:700}
-.timeline{list-style:none;margin:0;padding:12px 16px 0 20px;position:relative}
+.timeline{list-style:none;margin:0;padding:12px 16px 0 20px;position:relative;isolation:isolate}
 .tl-rail{position:absolute;left:39px;top:34px;bottom:30px;width:2px;background:var(--line)}
 .tl-act{margin:22px 0 10px 56px;font-family:var(--font-sc);letter-spacing:.08em;font-size:14px;color:var(--muted)}
 .tl-act.cur{color:var(--gold)}
@@ -264,7 +264,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 #cm-root img{-webkit-user-drag:none;user-select:none}
 
 /* ---- bottom nav ---- */
-footer{position:fixed;left:0;right:0;bottom:0;background:rgba(16,20,26,.96);
+footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,26,.96);
   border-top:1px solid var(--line);padding:8px env(safe-area-inset-right) calc(14px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
 .tabbar{max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 .tabbar button{position:relative;border:0;background:none;color:var(--muted);font:inherit;font-size:12px;
