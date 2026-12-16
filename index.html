@@ -259,9 +259,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 .roster td{padding:6px 4px;border-bottom:1px solid var(--line)}
 .roster .r-yes{color:var(--good)} .roster .r-no{color:var(--wax)} .roster .r-maybe{color:var(--gold)}
 
-/* ---- map tab ---- */
-.map-wrap{display:flex;flex-direction:column;flex:1;padding:0 16px 16px}
-.map-frame{width:100%;flex:1 1 auto;min-height:62vh;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+/* ---- map tab (native Calderra map) ---- */
+#cm-frame{scrollbar-width:thin}
+#cm-root img{-webkit-user-drag:none;user-select:none}
 
 /* ---- bottom nav ---- */
 footer{position:fixed;left:0;right:0;bottom:0;background:rgba(16,20,26,.96);
@@ -721,15 +721,233 @@ footer{position:fixed;left:0;right:0;bottom:0;background:rgba(16,20,26,.96);
       r.textContent=m; r.style.background=bad?"var(--wax)":""; setTimeout(()=>{ r.innerHTML=t; r.style.background=""; },1600); }
   }
 
-  /* ---------- map ---------- */
-  function renderMap(){
+  /* ---------- map (native Calderra map, from ./map/data.json) ---------- */
+  let mapData=null, mapState={ sel:null, zoomed:true, sub:"story" };
+  const MAP_IMG="./map/assets/calderra.png";
+  const PIN_FILL={ played:["#2c4b7d","#ffffff","#efe5cf"], next:["#e2aa4c","#1a1205","#1a1205"], planned:["#efe5cf","#22282b","#22282b"] };
+  const REP_STYLE={ Hostile:["#3a1a1a","#e88e86","solid"], Wary:["#3a2716","#f0a865","solid"], Neutral:["transparent","#c3c8cc","solid"], Friendly:["#163322","#6cc08b","solid"], Allied:["#12361f","#7ad19a","solid"], Unknown:["transparent","#a9b0b6","dashed"] };
+  const PEACE_RAMP=["#e05a4d","#e5724f","#e88b52","#e2aa4c","#d6b24e","#b9b85a","#8fb562","#6fae5f","#4f9e52","#2f7a4a"];
+  const actShort=a=>(a==="Prologue"?"Prologue":"Act "+a);
+  async function loadMapData(){
+    if(mapData) return mapData;
+    const [d,c]=await Promise.all([
+      fetch("./map/data.json",{cache:"no-cache"}).then(r=>r.json()),
+      fetch("./map/map.config.json",{cache:"no-cache"}).then(r=>r.json())
+    ]);
+    mapData={ d, c }; return mapData;
+  }
+  async function renderMap(){
     chrome(true,"map");
+    app.innerHTML=headerBar()+'<div class="spin"></div>';
+    let md;
+    try{ md=await loadMapData(); }
+    catch(e){
+      app.innerHTML=headerBar()+`<section class="phead"><p class="eyebrow">Calderra</p><h1 style="font-size:30px">The realm</h1></section>
+        <div class="pad"><div class="notice">Couldn't load the map just now. <a href="./map/" target="_blank" rel="noopener">Open the full map ↗</a></div></div>`;
+      return;
+    }
+    const data=md.d, config=md.c, S=data.sessions||[];
+    if(mapState.sel===null || !S.some(s=>s.id===mapState.sel))
+      mapState.sel=((S.find(s=>s.status==="next")) || S.filter(s=>s.status==="played").slice(-1)[0] || S[0] || {}).id || null;
+
+    const DT="font-family:'IM Fell English SC',Georgia,serif;letter-spacing:.06em;font-size:14px;color:#e2aa4c";
+    const SH="margin:0 0 10px;font-family:'IM Fell English',Georgia,serif;font-weight:400;font-size:24px";
+    const regionOf=name=>(data.regions||[]).find(r=>r.name===name)||null;
+    let mapStory=[];
+
+    function labelsHtml(W){
+      return (config.regionLabels||[]).map(l=>{
+        const fs=Math.round((l.size||16)*W/1000*1.35);
+        return `<span aria-hidden="true" style="position:absolute;left:${l.x}%;top:${l.y}%;transform:translate(-50%,-80%);white-space:nowrap;pointer-events:none;font-family:'IM Fell English SC',Georgia,serif;letter-spacing:.08em;color:#22282b;font-size:${fs}px;text-shadow:0 0 3px #efe5cf,0 0 3px #efe5cf,0 0 6px #efe5cf">${esc(l.text)}</span>`;
+      }).join("");
+    }
+    function pinsHtml(){
+      return S.map(s=>{
+        const pos=(config.pins||{})[s.id]; if(!pos) return "";
+        const on=s.id===mapState.sel, [bg,fg,rim]=PIN_FILL[s.status]||PIN_FILL.planned, size=on?40:32;
+        const lab={played:"played",next:"up next",planned:"planned"}[s.status]||s.status;
+        const sh=on?"0 0 0 4px #fff,0 0 0 7px rgba(226,170,76,.55),0 6px 14px rgba(0,0,0,.5)":"0 3px 8px rgba(0,0,0,.45)";
+        return `<button data-pick="${esc(s.id)}" aria-label="${esc(s.number+". "+s.title+", level "+s.level+", "+lab)}" aria-pressed="${on}" style="position:absolute;left:${pos.x}%;top:${pos.y}%;transform:translate(-50%,-50%);width:${size}px;height:${size}px;padding:0;border-radius:50%;border:2px solid ${rim};background:${bg};color:${fg};font-weight:700;font-size:${on?16:14}px;display:grid;place-items:center;z-index:${on?3:2};box-shadow:${sh}">${esc(String(s.number))}</button>`;
+      }).join("");
+    }
+    function chipsHtml(){
+      return S.map(s=>{
+        const on=s.id===mapState.sel, [bg,fg,rim]=PIN_FILL[s.status]||PIN_FILL.planned;
+        const cs=on?"background:#2a2418;border:1px solid #e2aa4c;color:#ece4d3;font-weight:700":"background:transparent;border:1px solid #343e4a;color:#c3c8cc";
+        return `<button data-pick="${esc(s.id)}" aria-current="${on}" style="flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 6px;border-radius:99px;white-space:nowrap;font-size:14px;${cs}"><span style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:${bg};color:${fg};box-shadow:inset 0 0 0 2px ${rim}">${esc(String(s.number))}</span>${esc(s.title)}</button>`;
+      }).join("");
+    }
+    function detailHtml(){
+      const i=S.findIndex(x=>x.id===mapState.sel), s=S[i]; if(!s) return "";
+      const prev=S[i-1], nxt=S[i+1], reg=regionOf(s.region);
+      const statusText={played:"Played",next:"Up next",planned:"Planned"}[s.status]||s.status;
+      const sc={played:["#22324a","#9dbcf0"],next:["#e2aa4c","#1a1205"],planned:["transparent","#c3c8cc"]}[s.status]||["transparent","#c3c8cc"];
+      const held=reg?(((s.location||"").includes(reg.name)?"":esc(reg.name)+" · ")+"Held by "+esc(reg.held_by)):"";
+      let blocks="";
+      if(s.status==="played"){
+        blocks+=`<div><dt style="${DT}">What happened</dt><dd style="margin:0">${esc(s.public_record||"")}</dd></div>`;
+        if(s.date) blocks+=`<div><dt style="${DT}">Played</dt><dd style="margin:0">${esc(s.date)}</dd></div>`;
+        if((s.players||[]).length) blocks+=`<div><dt style="${DT}">Heroes</dt><dd style="margin:0">${s.players.map(esc).join(", ")}</dd></div>`;
+      } else if(s.cold_open){
+        blocks+=`<div><dt style="${DT}">The call</dt><dd style="margin:0;font-family:'IM Fell English',Georgia,serif;font-style:italic;font-size:18px;line-height:1.45">&ldquo;${esc(s.cold_open)}&rdquo;</dd></div>`;
+        if(reg&&reg.rumour) blocks+=`<div><dt style="${DT}">Word on the road</dt><dd style="margin:0">${esc(reg.rumour)}</dd></div>`;
+      } else {
+        blocks+=`<div><dt style="${DT}">The call</dt><dd style="margin:0;color:#a9b0b6;font-style:italic">Sealed until ${esc(actShort(s.act))} begins.</dd></div>`;
+      }
+      const navBtn=(x,align,txt,aria)=>`<button data-pick="${x?esc(x.id):""}" aria-label="${esc(aria)}" style="min-height:44px;padding:0 10px;border-radius:10px;border:1px solid #343e4a;background:transparent;color:#ece4d3;font-size:14px;text-align:${align};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;visibility:${x?"visible":"hidden"}">${esc(txt)}</button>`;
+      return `<p style="margin:0;font-family:'IM Fell English SC',Georgia,serif;letter-spacing:.08em;font-size:14px;color:#a9b0b6">${s.act==="Prologue"?"Session zero":"One-shot "+esc(String(s.number))}</p>
+        <h2 style="margin:2px 0 10px;font-family:'IM Fell English',Georgia,serif;font-weight:400;font-size:28px;line-height:1.1">${esc(s.title)}</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <span style="font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:${sc[0]};color:${sc[1]};border:1px solid ${s.status==="planned"?"#3a4450":sc[0]}">${statusText}</span>
+          <span style="font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid #3a4450;color:#c3c8cc">Level ${esc(String(s.level))}</span>
+          <span style="font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid #3a4450;color:#c3c8cc">${esc(actShort(s.act))}</span>
+        </div>
+        <dl style="margin:14px 0 0;display:flex;flex-direction:column;gap:12px">
+          <div><dt style="${DT}">Where</dt><dd style="margin:0">${esc(s.location)}</dd>${held?`<dd style="margin:2px 0 0;font-size:14px;color:#a9b0b6">${held}</dd>`:""}</div>
+          <div><dt style="${DT}">What kind of night</dt><dd style="margin:0">${esc(s.genre)}</dd><dd style="margin:2px 0 0;font-size:14px;color:#a9b0b6">Spotlight: ${esc(s.spotlight)}</dd></div>
+          ${blocks}
+        </dl>
+        <nav aria-label="Other one-shots" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid #2b333d">
+          ${navBtn(prev,"left",prev?("‹ "+prev.number+" · "+prev.title):"",prev?("Previous: "+prev.title):"No previous")}
+          ${navBtn(nxt,"right",nxt?(nxt.number+" · "+nxt.title+" ›"):"",nxt?("Next: "+nxt.title):"No next")}
+        </nav>`;
+    }
+    function storyHtml(){
+      const played=S.filter(s=>s.status==="played"), next=S.find(s=>s.status==="next");
+      const paras=[data.intro, ...played.map(s=>s.public_record).filter(Boolean)];
+      if(next){ const loc0=(next.location||"").split(",")[0];
+        paras.push("The Order of the Dawn Lantern is gathering heroes for its next task: "+next.title+(next.title.includes(loc0)?(", in "+next.region):(", in "+next.location))+".");
+      } else paras.push("The Council of Banners has met. Calderra's future is decided.");
+      mapStory=paras.filter(Boolean);
+      return `<section style="padding:20px 20px 0">
+        <h2 style="${SH}">The Story So Far</h2>
+        <div style="font-family:'IM Fell English',Georgia,serif;font-size:18px;line-height:1.55;display:flex;flex-direction:column;gap:12px">${mapStory.map(t=>`<p style="margin:0">${esc(t)}</p>`).join("")}</div>
+        <button data-copy style="margin-top:16px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #3a4450;background:transparent;color:#ece4d3;font-weight:500;display:inline-flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg><span id="cm-copylabel">Copy recap</span></button>
+      </section>`;
+    }
+    function roadHtml(){
+      return `<section style="padding:20px 16px 0"><h2 style="margin:0 4px 10px;font-family:'IM Fell English',Georgia,serif;font-weight:400;font-size:24px">The Road to the Council</h2>`
+        + (data.acts||[]).map(act=>{
+            const items=S.filter(x=>x.act===act.id); if(!items.length) return "";
+            const lv=items.map(x=>x.level), lo=Math.min(...lv), hi=Math.max(...lv), range=(lo===hi?("level "+lo):("levels "+lo+"–"+hi));
+            return `<div style="margin-bottom:16px"><div style="margin:0 4px 8px;font-family:'IM Fell English SC',Georgia,serif;letter-spacing:.06em;font-size:14px;color:#a9b0b6">${esc(act.name+" · "+range)}</div><div style="display:flex;flex-direction:column;gap:6px">`
+              + items.map(x=>{ const on=x.id===mapState.sel, [bg,fg,rim]=PIN_FILL[x.status]||PIN_FILL.planned;
+                  const rowStyle="display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 14px 0 10px;border-radius:12px;color:#ece4d3;"+(on?"background:#2a2418;border:1px solid #e2aa4c":"background:#1a2028;border:1px solid #2b333d");
+                  return `<button data-pick="${esc(x.id)}" style="${rowStyle}"><span style="width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:${bg};color:${fg};box-shadow:inset 0 0 0 2px ${rim}">${esc(String(x.number))}</span><span style="flex:1;text-align:left;font-family:'IM Fell English',Georgia,serif;font-size:17px">${esc(x.title)}</span><span style="font-size:13px;color:#a9b0b6">Lv ${esc(String(x.level))}</span></button>`;
+                }).join("")
+              + `</div></div>`;
+          }).join("")
+        + `</section>`;
+    }
+    function realmHtml(){
+      const p=data.realm_peace||0, word=p<=3?"On the brink of war":(p<=6?"Uneasy":"Holding together");
+      const cells=Array.from({length:10},(_,i)=>`<i style="height:10px;border-radius:2px;background:${i<p?PEACE_RAMP[i]:"#2b333d"}"></i>`).join("");
+      const facs=(data.factions||[]).map(f=>{ const st=REP_STYLE[f.reputation]||REP_STYLE.Unknown;
+        return `<li style="display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #2b333d"><span style="flex:1;min-width:0"><span style="display:block;font-weight:700">${esc(f.name)}</span><span style="display:block;font-size:13px;color:#a9b0b6">${esc(f.face)} · ${esc(f.seat)}</span></span><span style="flex:none;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:99px;background:${st[0]};color:${st[1]};border:1px ${st[2]} ${st[1]}">${esc(f.reputation)}</span></li>`;
+      }).join("");
+      const gems=data.gems||[], anyRevealed=gems.some(g=>g.revealed);
+      const gemCells=gems.map(g=> g.revealed
+        ? `<li style="padding:12px 8px;border-radius:10px;background:#10141a;border:1px solid #7a5a26;text-align:center"><svg width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="#e2aa4c" stroke-width="1.5" aria-hidden="true"><polygon points="10,1 18,7 15,18 5,18 2,7"></polygon></svg><div style="font-size:14px;font-weight:700;margin-top:4px">${esc(g.name)}</div><div style="font-size:12px;color:#a9b0b6">${esc(g.location||"")}</div></li>`
+        : `<li style="padding:12px 8px;border-radius:10px;background:#10141a;border:1px dashed #3a4450;text-align:center"><svg width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="#5a636c" stroke-width="1.5" aria-hidden="true"><polygon points="10,1 18,7 15,18 5,18 2,7"></polygon></svg><div style="font-size:14px;font-weight:700;margin-top:4px">A lost gem</div><div style="font-size:12px;color:#a9b0b6">Whereabouts unknown</div></li>`
+      ).join("");
+      const legacy=data.legacy_heroes||[];
+      const legacyBody=legacy.length
+        ? `<ul style="list-style:none;margin:0;padding:0">`+legacy.map(h=>`<li style="display:flex;flex-direction:column;padding:8px 0;border-top:1px solid #2b333d"><span style="font-weight:700">${esc(h.name)}</span><span style="font-size:13px;color:#a9b0b6">${esc(h.player||"")}${h.from?(" · from "+esc(h.from)):""}</span></li>`).join("")+`</ul>`
+        : `<p style="margin:0;font-size:15px;color:#a9b0b6">No heroes have retired yet. When a character steps away, they're honoured here and may return as an NPC in a later tale.</p>`;
+      return `<section style="padding:20px 16px 0;display:flex;flex-direction:column;gap:14px">
+        <div style="background:#1a2028;border:1px solid #2b333d;border-radius:14px;padding:16px">
+          <h2 style="margin:0 0 8px;font-family:'IM Fell English',Georgia,serif;font-weight:400;font-size:22px">The Realm's Peace</h2>
+          <div style="display:flex;align-items:baseline;gap:10px"><span style="font-family:'IM Fell English',Georgia,serif;font-size:34px;line-height:1">${esc(String(p))}<span style="font-size:18px;color:#a9b0b6"> / 10</span></span><span style="color:#e2aa4c;font-weight:700">${word}</span></div>
+          <div aria-hidden="true" style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin-top:12px">${cells}</div>
+          <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:#a9b0b6"><span>Civil war</span><span>Peace</span></div>
+        </div>
+        <div style="background:#1a2028;border:1px solid #2b333d;border-radius:14px;padding:16px 16px 6px">
+          <h2 style="margin:0 0 4px;font-family:'IM Fell English',Georgia,serif;font-weight:400;font-size:22px">Banners of Calderra</h2>
+          <ul style="list-style:none;margin:0;padding:0">${facs}</ul>
+        </div>
+        <div style="background:#1a2028;border:1px solid #2b333d;border-radius:14px;padding:16px">
+          <h2 style="margin:0 0 10px;font-family:'IM Fell English',Georgia,serif;font-weight:400;font-size:22px">The Sunfire Crown</h2>
+          <ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${gemCells}</ul>
+          ${anyRevealed?"":`<p style="margin:12px 0 0;font-size:14px;color:#a9b0b6">The Crown vanished the night the emperor died. Its three gems are said to have survived. None has been found.</p>`}
+        </div>
+        <div style="background:#1a2028;border:1px solid #2b333d;border-radius:14px;padding:16px">
+          <h2 style="margin:0 0 6px;font-family:'IM Fell English',Georgia,serif;font-weight:400;font-size:22px">Legacy Heroes</h2>
+          ${legacyBody}
+        </div>
+        <p style="margin:0 4px;font-size:13px;color:#a9b0b6">Kept by the DM. Reputations and records update after each session.</p>
+      </section>`;
+    }
+    const SUBS=[["story","Story"],["road","Road"],["realm","Realm"]];
+    const subBtnStyle=on=>"min-height:42px;border:0;border-radius:9px;font-size:15px;"+(on?"background:#e2aa4c;color:#1a1205;font-weight:700":"background:transparent;color:#c3c8cc;font-weight:500");
+    const subBarHtml=()=>`<div role="tablist" aria-label="More about Calderra" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:24px 16px 0;padding:4px;border-radius:12px;background:#1a2028;border:1px solid #2b333d">`
+      + SUBS.map(([k,l])=>`<button role="tab" aria-selected="${mapState.sub===k}" data-sub="${k}" style="${subBtnStyle(mapState.sub===k)}">${l}</button>`).join("") + `</div>`;
+    const subContentHtml=()=>mapState.sub==="story"?storyHtml():mapState.sub==="road"?roadHtml():realmHtml();
+
+    const dateStr=data.generated?new Date(data.generated+"T12:00:00").toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"}):"";
+    const W0=mapState.zoomed?680:390;
     app.innerHTML=headerBar()+`
-      <section class="phead" style="display:flex;align-items:flex-end;justify-content:space-between">
-        <div><p class="eyebrow">Calderra</p><h1 style="font-size:30px">The realm</h1></div>
-        <a href="./map/" target="_blank" rel="noopener" style="font-size:14px;display:inline-flex;align-items:center;gap:4px;padding-bottom:4px">Full map ${svg('ext',{w:16,h:16,sw:2})}</a>
-      </section>
-      <div class="map-wrap"><iframe class="map-frame" src="./map/" title="The Calderra map"></iframe></div>`;
+      <header style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:16px 20px 12px">
+        <div><p style="margin:0;font-family:'IM Fell English SC',Georgia,serif;letter-spacing:.08em;color:#a9b0b6;font-size:14px">The Age of Banners · Year One</p>
+          <h1 style="margin:2px 0 0;font-family:'IM Fell English',Georgia,serif;font-weight:400;font-size:38px;line-height:1">Calderra</h1></div>
+        ${dateStr?`<p style="margin:0 0 4px;font-size:13px;color:#a9b0b6;text-align:right">Updated<br>${esc(dateStr)}</p>`:""}
+      </header>
+      <div id="cm-root">
+        <figure style="margin:0;position:relative">
+          <div id="cm-frame" style="overflow-x:auto;overflow-y:hidden;border-top:1px solid #2b333d;border-bottom:1px solid #2b333d;background:#1d2a33">
+            <div id="cm-inner" style="position:relative;width:${W0}px;aspect-ratio:1024 / 572">
+              <img src="${MAP_IMG}" alt="Map of Calderra" style="position:absolute;inset:0;width:100%;height:100%;display:block">
+              <div id="cm-labels">${labelsHtml(W0)}</div>
+              <div id="cm-pins">${pinsHtml()}</div>
+            </div>
+          </div>
+          <button data-zoom style="position:absolute;right:12px;top:12px;min-height:40px;padding:0 14px;display:flex;align-items:center;gap:6px;border-radius:99px;border:1px solid #3a4450;background:rgba(16,20,26,.88);color:#ece4d3;font-size:14px;font-weight:500"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="M12.6 12.6 17 17M6 8.5h5"></path></svg><span id="cm-zoomlabel">${mapState.zoomed?"Whole map":"Zoom in"}</span></button>
+          <figcaption style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:10px 20px 0;font-size:13px;color:#a9b0b6">
+            <span style="display:flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:50%;background:#4a72b0"></i>Played</span>
+            <span style="display:flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:50%;background:#e2aa4c"></i>Up next</span>
+            <span style="display:flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:50%;background:#efe5cf;box-shadow:inset 0 0 0 2px #22282b"></i>Planned</span>
+            <span style="margin-left:auto">Drag the map · tap a pin</span>
+          </figcaption>
+        </figure>
+        <nav id="cm-chips" aria-label="Choose a one-shot" style="display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px">${chipsHtml()}</nav>
+        <section id="cm-detail" aria-live="polite" style="margin:12px 16px 0;background:#1a2028;border:1px solid #2b333d;border-radius:16px;padding:18px 16px 12px">${detailHtml()}</section>
+        ${subBarHtml()}
+        <div id="cm-sub">${subContentHtml()}</div>
+        <div style="height:28px"></div>
+      </div>`;
+
+    const root=document.getElementById("cm-root"), frame=document.getElementById("cm-frame");
+    function center(smooth){ if(!mapState.zoomed||!frame) return; const pos=(config.pins||{})[mapState.sel]; if(!pos) return;
+      const left=(pos.x/100)*frame.scrollWidth - frame.clientWidth/2;
+      try{ frame.scrollTo({left,behavior:smooth?"smooth":"auto"}); }catch(e){ frame.scrollLeft=left; } }
+    function refreshSelection(){
+      document.getElementById("cm-pins").innerHTML=pinsHtml();
+      document.getElementById("cm-chips").innerHTML=chipsHtml();
+      document.getElementById("cm-detail").innerHTML=detailHtml();
+      if(mapState.sub==="road") document.getElementById("cm-sub").innerHTML=subContentHtml();
+    }
+    function refreshZoom(){ const W=mapState.zoomed?680:390;
+      document.getElementById("cm-inner").style.width=W+"px";
+      document.getElementById("cm-labels").innerHTML=labelsHtml(W);
+      document.getElementById("cm-zoomlabel").textContent=mapState.zoomed?"Whole map":"Zoom in";
+      center(false); }
+    function refreshSub(){
+      root.querySelectorAll("[data-sub]").forEach(b=>{ const on=b.dataset.sub===mapState.sub; b.setAttribute("aria-selected",on); b.setAttribute("style",subBtnStyle(on)); });
+      document.getElementById("cm-sub").innerHTML=subContentHtml();
+    }
+    root.addEventListener("click",e=>{
+      const pk=e.target.closest("[data-pick]");
+      if(pk){ if(!pk.dataset.pick) return; mapState.sel=pk.dataset.pick; refreshSelection(); center(true); return; }
+      if(e.target.closest("[data-zoom]")){ mapState.zoomed=!mapState.zoomed; refreshZoom(); return; }
+      const sbt=e.target.closest("[data-sub]");
+      if(sbt){ mapState.sub=sbt.dataset.sub; refreshSub(); return; }
+      if(e.target.closest("[data-copy]")){
+        const label=document.getElementById("cm-copylabel");
+        try{ navigator.clipboard.writeText(mapStory.join("\n\n")); }catch(e2){}
+        if(label){ label.textContent="Copied"; setTimeout(()=>{ label.textContent="Copy recap"; },1800); }
+        return;
+      }
+    });
+    center(false);
   }
 
   /* ---------- chronicle ---------- */
