@@ -44,10 +44,25 @@ This repo is public. Commit to `main` and push (including the bot's map syncs); 
 from branch `main` / `/ (root)` in 1–2 minutes. `index.html` must stay at the repo root. Only public
 files live here (app + `map/` + schema/seed/drop SQL), so serving the root is fine.
 
+Pages **Source** must stay on **Deploy from a branch** → `main` / `/ (root)` (Settings → Pages). We
+chose branch mode over a GitHub Actions workflow on purpose: the site is static with no build step, so
+branch mode deploys the same files at the same URL with nothing to maintain. If a push ever stops
+deploying, check that this setting hasn't flipped to "GitHub Actions" (which would look for a workflow
+YAML this repo doesn't have) and that Actions are enabled for the repo.
+
+**Always test locally before you push.** There is no staging — `main` is live to players the moment
+Pages rebuilds, and the single-file app has no CI gate. Before every push: start a local session
+(see **Run locally**), click through the change in a phone-width viewport, and for any `index.html`
+edit run a JS syntax check (`node --check` on the extracted `<script>`). Only push once it's validated.
+
 ### Run locally
-Open `index.html` in a browser, or `python3 -m http.server` and visit it. It talks to the
-live Supabase project, so auth and data work locally once `CONFIG` has real values. (To work on the
-map itself, do it in the private `calderra` repo and let it sync here.)
+Serve over **http**, not `file://`: run `python3 -m http.server` in the repo root and open the printed
+URL. The app talks to the live Supabase project (auth + data work once `CONFIG` has real values), and the
+**Map** tab `fetch()`es `map/data.json` + `map/map.config.json` — both need http, so opening `index.html`
+directly as a file leaves auth broken and the map blank. Quick click-through before pushing: sign in →
+**Post** (open a letter, reply, RSVP, pick a PC) → **Map** (tap pins/chips, zoom toggle, Story/Road/Realm
+sub-tabs) → **Account** / DM tools via the header avatar if you're the DM. (To work on the map itself, do
+it in the private `calderra` repo and let it sync here.)
 
 ## Supabase config & secrets
 
