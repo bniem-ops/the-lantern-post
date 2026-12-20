@@ -276,11 +276,107 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
 .spin{width:22px;height:22px;border:3px solid var(--line2);border-top-color:var(--gold);
   border-radius:50%;animation:s .8s linear infinite;margin:48px auto}
 @keyframes s{to{transform:rotate(360deg)}}
+
+/* ======================================================================
+   LAPTOP / DESKTOP (900px and wider). Everything above this block is the
+   phone layout and is left exactly as it was. The wrappers .dk-cols /
+   .dk-main / .dk-side vanish on phones (display:contents) and .dk-only
+   bits are hidden there, so phones render the same boxes as before.
+   ====================================================================== */
+.dk-cols,.dk-main,.dk-side{display:contents}
+.dk-only{display:none}
+#sidenav{display:none}
+@media (min-width:900px){
+  body.authed #sidenav{display:flex;flex-direction:column;gap:2px;position:fixed;top:0;bottom:0;left:0;width:260px;
+    padding:24px 16px;background:var(--bg2);border-right:1px solid #232a33;overflow-y:auto;z-index:30}
+  .sn-brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px;background:none;border:0;cursor:pointer;text-align:left}
+  .sn-brand span{font-family:var(--font-sc);font-size:19px;letter-spacing:.06em;color:var(--gold)}
+  .sn-item{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border-radius:10px;
+    border:0;background:transparent;color:var(--dim);font-size:15px;text-align:left}
+  .sn-item:hover{background:var(--surface);color:var(--ink)}
+  .sn-item.on{background:var(--gold-bg);color:var(--gold);font-weight:700;box-shadow:inset 0 0 0 1px #5a4523}
+  .sn-badge{margin-left:auto;width:9px;height:9px;border-radius:50%;background:var(--wax)}
+  .sn-sec{margin:22px 12px 6px;font-family:var(--font-sc);letter-spacing:.08em;font-size:13px;color:#8f979e}
+  .sn-me{margin-top:auto;display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:12px;
+    border:1px solid #232a33;background:transparent;color:var(--ink);text-align:left}
+  .sn-me:hover{border-color:var(--gold)}
+  .sn-me .av{width:36px;height:36px;flex:none;border-radius:50%;background:var(--surface);border:1px solid var(--line3);
+    display:grid;place-items:center;color:var(--gold);font-family:var(--font-display);font-size:17px}
+  .sn-me .nm{display:block;font-weight:700;font-size:14px;line-height:1.25}
+  .sn-me .rl{display:block;font-size:13px;color:var(--muted);line-height:1.25}
+
+  /* the page area: right of the menu, centred column */
+  body.authed .app{max-width:none;margin:0 0 0 260px;--colw:820px;
+    padding:0 max(40px,calc((100vw - 260px - var(--colw)) / 2)) 64px}
+  body.authed .app.scr-hearth,body.authed .app.scr-map,body.authed .app.scr-compose{--colw:1240px}
+  body.authed footer{display:none!important}
+  body.authed .appbar{display:none}
+  body.authed .sticky-bar{left:260px;right:0;max-width:820px;margin:0 auto}
+  body.authed .pad{padding:32px 0 28px}
+  body.authed .l-head{padding:24px 0 6px}
+  body.authed .phead{padding:32px 4px 6px}
+  body.authed .phead h1{font-size:44px}
+  body.authed .dm-back{display:none}
+  body.authed .pad>.topbar h2{font-size:40px}
+
+  .dk-only{display:block}
+  /* 900–1199px: one column, side panels after the main content */
+  .dk-cols{display:block}
+  .dk-main,.dk-side{display:block;min-width:0}
+  .dk-side{margin-top:28px}
+  .scr-compose .dk-side{margin-top:24px}
+  body.authed .app.scr-letter{padding-bottom:140px}
+
+  /* hearth */
+  .scr-hearth .greet{padding:32px 4px 22px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+  .scr-hearth .greet h1{font-size:44px}
+  .scr-hearth .next-card{margin:0;display:grid;grid-template-columns:minmax(240px,.85fr) minmax(0,1.15fr)}
+  .scr-hearth .next-hd{min-height:100%;padding:20px}
+  .scr-hearth .next-title{font-size:40px}
+  .scr-hearth .next-body{padding:20px 22px}
+  .scr-hearth .dk-main .sec-pad{padding:28px 0 0}
+  .scr-hearth .dk-side .sec-pad{padding:0}
+  .next-roster{grid-column:1 / -1;padding:16px 22px 20px;border-top:1px solid var(--line)}
+  .next-roster ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+  .next-roster li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:10px;background:var(--inset);font-size:14px}
+  .rs{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+  .rs.yes{color:#6cc08b;background:#163322}.rs.maybe{color:var(--gold);background:#3a2c12}
+  .rs.no{color:#e57a6f;background:#3a1a17}.rs.pending{color:var(--muted)}
+  .desk-card{margin-bottom:18px}
+  .desk-card h2{font-size:22px;margin:0 0 6px}
+  .desk-card ul{list-style:none;margin:0;padding:0;font-size:15px}
+  .desk-card li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+  .desk-card li span:last-child{color:var(--muted)}
+  .desk-card .links{gap:18px;justify-content:flex-start}
+  .head-cta{display:inline-flex;align-items:center;gap:8px;width:auto;min-height:46px;padding:0 20px;flex:none}
+
+  /* compose */
+  .scr-compose .compose-cols .card{margin:0;padding:22px}
+  .cp-side .parchment{margin:26px 0 0}
+  .cp-side .parchment h2{font-size:28px}
+  .cp-sum{margin-top:16px;font-size:15px;color:var(--dim)}
+  .cp-hint{margin:0;font-family:var(--font-sc);letter-spacing:.06em;font-size:14px;color:var(--muted)}
+
+  /* map */
+  .cm-right{margin-top:24px}
+  .cm-right>section:not(#cm-detail){padding:16px 0 0!important}
+  .cm-left #cm-sub>section{padding:20px 0 0!important}
+}
+/* 1200px and wider: side-by-side columns */
+@media (min-width:1200px){
+  .dk-cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:28px;align-items:start}
+  .dk-side,.scr-compose .dk-side{margin-top:0}
+  .scr-compose .compose-cols{grid-template-columns:minmax(0,1.25fr) minmax(360px,1fr)}
+  .cp-side{position:sticky;top:24px}
+  .cm-cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:28px;align-items:start}
+  .cm-right{margin-top:0}
+}
 .center{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 24px}
 </style>
 </head>
 <body>
 <div class="app" id="app"><div class="spin"></div></div>
+<aside id="sidenav" aria-label="The Lantern Post"></aside>
 <footer id="tabbar" class="hidden"><div class="tabbar" id="tabrow"></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -290,6 +386,9 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
   const app = document.getElementById("app");
   const tabbar = document.getElementById("tabbar");
   const tabrow = document.getElementById("tabrow");
+  const sidenav = document.getElementById("sidenav");
+  const DESK = matchMedia("(min-width: 900px)");
+  let onMap = false;
   const configured = SUPABASE_URL.indexOf("YOUR-PROJECT")===-1 && SUPABASE_ANON.indexOf("YOUR-")===-1;
 
   /* ---------- icons ---------- */
@@ -305,6 +404,9 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
     user:'<circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path>',
     back:'<path d="M15 5l-7 7 7 7"></path>',
     ext:'<path d="M7 17L17 7M9 7h8v8"></path>',
+    quill:'<path d="M20 4c-6 0-12 4-14 12l-2 4"></path><path d="M8 14c4 0 8-2 10-6"></path>',
+    list:'<path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="4.5" cy="6" r="1"></circle><circle cx="4.5" cy="12" r="1"></circle><circle cx="4.5" cy="18" r="1"></circle>',
+    key:'<circle cx="8" cy="15" r="4"></circle><path d="M11 12l9-9M17 6l3 3"></path>',
     lock:'<rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path>'
   };
   function svg(name,o){ o=o||{};
@@ -346,13 +448,15 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
     if(e.target.closest(".dm-back")){ tab="account"; renderTab(); }
   });
 
+  DESK.addEventListener("change",()=>{ if(onMap) renderMap(); });
+
   init();
   async function init(){
     const { data:{ session } } = await sb.auth.getSession();
     if(!session){ renderAuth(); return; }
     me = session.user; await loadProfile();
   }
-  sb.auth.onAuthStateChange((_e,session)=>{ if(!session){ me=null;profile=null;tabbar.classList.add("hidden");renderAuth(); }});
+  sb.auth.onAuthStateChange((_e,session)=>{ if(!session){ me=null;profile=null;tabbar.classList.add("hidden");document.body.classList.remove("authed");renderAuth(); }});
 
   async function loadProfile(){
     app.innerHTML='<div class="spin"></div>';
@@ -360,7 +464,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
     if(error){ renderError(error.message); return; }
     profile = data;
     if(!profile){ renderClaim(); return; }
-    buildTabs(); tabbar.classList.remove("hidden"); tab="hearth"; renderTab();
+    buildTabs(); tabbar.classList.remove("hidden"); document.body.classList.add("authed"); tab="hearth"; renderTab();
   }
 
   /* ---------- chrome: header + bottom nav ---------- */
@@ -377,8 +481,28 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
   function buildTabs(){
     tabrow.innerHTML = NAV.map(([k,l,ic])=>`<button data-tab="${k}">${svg(ic,{w:24,h:24})}<span>${l}</span></button>`).join("");
     Array.from(tabrow.querySelectorAll("button")).forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; renderTab(); });
+    buildSidenav();
+  }
+  /* laptop side menu: the same tabs, plus the DM tools and the account */
+  const DMNAV=[["compose","Compose a summons","quill"],["adventures","One-shots","list"],["codes","Players &amp; codes","key"]];
+  function buildSidenav(){
+    const isDm=profile&&profile.role==="dm", nm=(profile&&profile.display_name)||"Account";
+    const item=([k,l,ic])=>`<button class="sn-item" data-side="${k}">${svg(ic,{w:20,h:20})}<span>${l}</span></button>`;
+    sidenav.innerHTML=`<button class="sn-brand" data-side="hearth" aria-label="The Lantern Post — home">${svg('lantern',{w:30,h:30,vb:'0 0 28 28',stroke:'#e2aa4c',sw:1.6})}<span>The Lantern Post</span></button>
+      <nav aria-label="Main" style="display:flex;flex-direction:column;gap:2px">${NAV.map(item).join("")}</nav>
+      ${isDm?`<p class="sn-sec">Dungeon Master</p><nav aria-label="Dungeon Master" style="display:flex;flex-direction:column;gap:2px">${DMNAV.map(item).join("")}</nav>`:""}
+      <button class="sn-me" data-side="account"><span class="av" aria-hidden="true">${esc((nm.trim()[0]||"A").toUpperCase())}</span>
+        <span><span class="nm">${esc(nm)}</span><span class="rl">${isDm?"Dungeon Master":"Player"} · Account</span></span></button>`;
+    sidenav.onclick=e=>{ const b=e.target.closest("[data-side]"); if(!b) return; tab=b.dataset.side; renderTab(); };
+  }
+  function markSide(k){
+    Array.from(sidenav.querySelectorAll(".sn-item,.sn-me")).forEach(b=>{ const on=b.dataset.side===k;
+      b.classList.toggle("on",on); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   }
   function chrome(show,active){
+    onMap=false;
+    app.className="app scr-"+(active||tab);
+    markSide(active||tab);
     tabbar.classList.toggle("hidden",!show);
     Array.from(tabrow.querySelectorAll("button")).forEach(b=>b.classList.toggle("on",b.dataset.tab===active));
   }
@@ -387,6 +511,10 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
     let d=b.querySelector(".nbadge");
     if(n>0){ if(!d){ d=document.createElement("span"); d.className="nbadge"; b.appendChild(d); } }
     else if(d){ d.remove(); }
+    const sb2=sidenav.querySelector('[data-side=post]'); if(!sb2) return;
+    let e=sb2.querySelector(".sn-badge");
+    if(n>0){ if(!e){ e=document.createElement("span"); e.className="sn-badge"; e.setAttribute("aria-label","Unread"); sb2.appendChild(e); } }
+    else if(e){ e.remove(); }
   }
 
   function renderTab(){
@@ -444,6 +572,22 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
     if(!deepLetter) deepLetter=L[0]||null;
     const gems=((await sb.from("gems").select("revealed").eq("revealed",true)).data)||[];
 
+    /* DM extras (laptop only): who has answered, and what's waiting */
+    const isDm=profile.role==="dm";
+    let roster=[], desk=null;
+    if(isDm){
+      if(next){
+        roster=((await sb.from("signups").select("rsvp,profiles(display_name),characters(name)").eq("adventure_id",next.id)).data)||[];
+      }
+      const nowIso=new Date().toISOString();
+      const [rq,sq,dq]=await Promise.all([
+        sb.from("letter_replies").select("letter_id",{count:"exact",head:true}),
+        sb.from("letters").select("id",{count:"exact",head:true}).gt("deliver_at",nowIso),
+        sb.from("letters").select("id",{count:"exact",head:true}).is("deliver_at",null)
+      ]);
+      desk={ replies:rq.count||0, scheduled:sq.count||0, drafts:dq.count||0 };
+    }
+
     /* next summons card */
     let nextCard;
     if(next){
@@ -468,7 +612,8 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
             <div style="flex:1"><div class="wt">${esc(when)}</div><div class="ws">${esc(next.region||"The Order will send word")}</div></div></div>
           ${rsvpHtml}
           ${read}
-        </div></section>`;
+        </div>
+        ${isDm?rosterHtml(roster):""}</section>`;
     } else {
       nextCard=`<section class="next-card"><div class="next-body" style="padding:18px 16px">
         <p class="teaser" style="margin:0">No summons pending. The Order will call when you're needed.</p></div></section>`;
@@ -500,21 +645,45 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
     </button>`;
 
     const eyebrow=`Calderra${(next&&next.act)?(" · Act "+esc(next.act)):""}`;
+    const deskCard=isDm&&desk?`<section class="card desk-card dk-only" aria-label="On the DM's desk">
+      <h2>On the DM's desk</h2>
+      <ul>
+        <li><span>Replies received</span><span>${desk.replies}</span></li>
+        <li><span>Letters scheduled</span><span>${desk.scheduled}</span></li>
+        <li><span>Drafts</span><span>${desk.drafts}</span></li>
+        ${next?`<li><span>${esc(next.title)} · date</span><span>${next.scheduled_at?esc(fmtDate(next.scheduled_at)):"Not set"}</span></li>`:""}
+        <li class="links"><button class="link-btn" data-go="adventures" style="padding:0">Manage one-shots</button><button class="link-btn" data-go="codes" style="padding:0">Join codes</button></li>
+      </ul></section>`:"";
+    const cta=isDm?`<button class="primary head-cta dk-only" data-go="compose">${svg('quill',{w:18,h:18,sw:2})}Compose a summons</button>`:"";
     app.innerHTML=headerBar()+`
-      <section class="greet"><p class="eyebrow">${eyebrow}</p>
-        <h1>The road calls, ${esc(firstName(profile.display_name))}.</h1></section>
+      <section class="greet"><div><p class="eyebrow">${eyebrow}</p>
+        <h1>The road calls, ${esc(firstName(profile.display_name))}.</h1></div>${cta}</section>
+      <div class="dk-cols"><div class="dk-main">
       ${nextCard}
       <section class="sec-pad">
         <div class="sec-row"><h2 class="sec-h">The Post ${unread?`<span class="pill-new">${unread} new</span>`:""}</h2>
           <button class="link-btn" data-go="post">All letters</button></div>
-        ${postList(L.slice(0,2))}
+        ${postList(L.slice(0,DESK.matches?4:2))}
       </section>
+      </div><div class="dk-side">
+      ${deskCard}
       <section class="sec-pad" style="padding-bottom:12px">
         <h2 class="sec-h" style="margin:0 4px 10px">The Campaign</h2>
         ${campaignCard}
         ${mapDoor}
-      </section>`;
+      </section>
+      </div></div>`;
     wireHearthRsvp(next);
+  }
+  function rosterHtml(rows){
+    const lab={yes:"In",maybe:"Maybe",no:"Can't",pending:"Waiting"};
+    const body=rows.length?`<ul>${rows.map(r=>{ const who=(r.profiles&&r.profiles.display_name)||"Player", hero=r.characters&&r.characters.name;
+      const v=lab[r.rsvp]?r.rsvp:"pending";
+      return `<li><span>${esc(who)}${hero?` <span class="muted">· ${esc(hero)}</span>`:""}</span><span class="rs ${v}">${lab[v]}</span></li>`; }).join("")}</ul>`
+      :'<p class="muted" style="margin:0;font-size:14px">No one is signed up yet.</p>';
+    return `<div class="next-roster dk-only"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">
+      <h3 style="margin:0;font-family:var(--font-sc);letter-spacing:.06em;font-size:15px;color:var(--muted)">Who has answered</h3>
+      <span class="muted" style="font-size:13px">Only you see this</span></div>${body}</div>`;
   }
   function wireHearthRsvp(next){
     const box=app.querySelector(".rsvp[data-adv]"); if(!box||!next) return;
@@ -530,7 +699,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
   /* ---------- auth / welcome ---------- */
   let authMode="signin";
   function renderAuth(){
-    tabbar.classList.add("hidden");
+    tabbar.classList.add("hidden"); document.body.classList.remove("authed");
     const join=authMode==="join";
     app.innerHTML=`<div style="position:relative;padding:72px 24px 0;display:flex;flex-direction:column;align-items:center;text-align:center">
         <span aria-hidden="true" style="width:72px;height:72px;border-radius:50%;background:var(--inset);border:1px solid var(--gold-deep);display:grid;place-items:center;box-shadow:0 0 40px rgba(226,170,76,.35)">
@@ -600,7 +769,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
 
   /* ---------- claim gate ---------- */
   function renderClaim(){
-    tabbar.classList.add("hidden");
+    tabbar.classList.add("hidden"); document.body.classList.remove("authed");
     app.innerHTML=`<div class="pad"><p class="eyebrow gold">One more step</p>
       <h1 style="font-size:36px;margin:4px 0 6px">Enter your code</h1>
       <p class="muted" style="margin:0 0 14px">You're signed in, but you haven't joined a table yet.</p>
@@ -638,7 +807,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
 
   /* ---------- letter ---------- */
   async function openLetter(id){
-    chrome(false,null);
+    chrome(false,null); app.className="app scr-letter"; markSide("post");
     app.innerHTML='<div class="spin"></div>';
     await sb.rpc("open_letter",{p_letter:id});
     const { data:l, error }=await sb.from("letters").select("*").eq("id",id).maybeSingle();
@@ -737,7 +906,8 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
     mapData={ d, c }; return mapData;
   }
   async function renderMap(){
-    chrome(true,"map");
+    chrome(true,"map"); onMap=true;
+    const desk=DESK.matches;
     app.innerHTML=headerBar()+'<div class="spin"></div>';
     let md;
     try{ md=await loadMapData(); }
@@ -877,14 +1047,72 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
         <p style="margin:0 4px;font-size:13px;color:#a9b0b6">Kept by the DM. Reputations and records update after each session.</p>
       </section>`;
     }
-    const SUBS=[["story","Story"],["road","Road"],["realm","Realm"]];
+    if(desk&&mapState.sub==="realm") mapState.sub="story";
+    const SUBS=desk?[["story","The Story So Far"],["road","The Road to the Council"]]:[["story","Story"],["road","Road"],["realm","Realm"]];
     const subBtnStyle=on=>"min-height:42px;border:0;border-radius:9px;font-size:15px;"+(on?"background:#e2aa4c;color:#1a1205;font-weight:700":"background:transparent;color:#c3c8cc;font-weight:500");
-    const subBarHtml=()=>`<div role="tablist" aria-label="More about Calderra" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:24px 16px 0;padding:4px;border-radius:12px;background:#1a2028;border:1px solid #2b333d">`
+    const subBarHtml=()=>`<div role="tablist" aria-label="More about Calderra" style="display:grid;grid-template-columns:repeat(${SUBS.length},minmax(0,1fr));gap:4px;margin:${desk?"24px 0 0;max-width:520px":"24px 16px 0"};padding:4px;border-radius:12px;background:#1a2028;border:1px solid #2b333d">`
       + SUBS.map(([k,l])=>`<button role="tab" aria-selected="${mapState.sub===k}" data-sub="${k}" style="${subBtnStyle(mapState.sub===k)}">${l}</button>`).join("") + `</div>`;
     const subContentHtml=()=>mapState.sub==="story"?storyHtml():mapState.sub==="road"?roadHtml():realmHtml();
 
+    function renderMapDesk(){
+      const legend=`<figcaption style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:12px 4px 0;font-size:13px;color:#a9b0b6">
+            <span style="display:flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:50%;background:#4a72b0"></i>Played</span>
+            <span style="display:flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:50%;background:#e2aa4c"></i>Up next</span>
+            <span style="display:flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:50%;background:#efe5cf;box-shadow:inset 0 0 0 2px #22282b"></i>Planned</span>
+            <span style="margin-left:auto">Click a pin, or pick from the list below</span></figcaption>`;
+      app.innerHTML=`
+      <header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding:32px 4px 20px">
+        <div><p style="margin:0;font-family:'IM Fell English SC',Georgia,serif;letter-spacing:.08em;color:#a9b0b6;font-size:15px">The Age of Banners · Year One</p>
+          <h1 style="margin:4px 0 0;font-family:'IM Fell English',Georgia,serif;font-weight:400;font-size:48px;line-height:1">Calderra</h1></div>
+        ${dateStr?`<p style="margin:0 0 6px;font-size:14px;color:#a9b0b6">Updated ${esc(dateStr)} · kept by the DM</p>`:""}
+      </header>
+      <div id="cm-root" class="cm-cols">
+        <div class="cm-left">
+          <figure style="margin:0;position:relative">
+            <div id="cm-frame" style="overflow:hidden;border:1px solid #2b333d;border-radius:16px;background:#1d2a33">
+              <div id="cm-inner" style="position:relative;width:100%;aspect-ratio:1024 / 572">
+                <img src="${MAP_IMG}" alt="Map of Calderra" style="position:absolute;inset:0;width:100%;height:100%;display:block">
+                <div id="cm-labels">${labelsHtml(W0)}</div>
+                <div id="cm-pins">${pinsHtml()}</div>
+              </div>
+            </div>
+            ${legend}
+          </figure>
+          <nav id="cm-chips" aria-label="Choose a one-shot" style="display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 0">${chipsHtml()}</nav>
+          ${subBarHtml()}
+          <div id="cm-sub">${subContentHtml()}</div>
+        </div>
+        <div class="cm-right">
+          <section id="cm-detail" aria-live="polite" style="margin:0;background:#1a2028;border:1px solid #2b333d;border-radius:16px;padding:18px 16px 12px">${detailHtml()}</section>
+          ${realmHtml()}
+        </div>
+      </div>`;
+      const root=document.getElementById("cm-root"), inner=document.getElementById("cm-inner");
+      const fitLabels=()=>{ const w=inner.clientWidth; if(w) document.getElementById("cm-labels").innerHTML=labelsHtml(w); };
+      fitLabels();
+      if(window.ResizeObserver){ const ro=new ResizeObserver(()=>{ if(!document.body.contains(inner)){ ro.disconnect(); return; } fitLabels(); }); ro.observe(inner); }
+      root.addEventListener("click",e=>{
+        const pk=e.target.closest("[data-pick]");
+        if(pk){ if(!pk.dataset.pick) return; mapState.sel=pk.dataset.pick;
+          document.getElementById("cm-pins").innerHTML=pinsHtml();
+          document.getElementById("cm-chips").innerHTML=chipsHtml();
+          document.getElementById("cm-detail").innerHTML=detailHtml();
+          if(mapState.sub==="road") document.getElementById("cm-sub").innerHTML=subContentHtml();
+          return; }
+        const sbt=e.target.closest("[data-sub]");
+        if(sbt){ mapState.sub=sbt.dataset.sub;
+          root.querySelectorAll("[data-sub]").forEach(b=>{ const on=b.dataset.sub===mapState.sub; b.setAttribute("aria-selected",on); b.setAttribute("style",subBtnStyle(on)); });
+          document.getElementById("cm-sub").innerHTML=subContentHtml(); return; }
+        if(e.target.closest("[data-copy]")){
+          const label=document.getElementById("cm-copylabel");
+          try{ navigator.clipboard.writeText(mapStory.join("\n\n")); }catch(e2){}
+          if(label){ label.textContent="Copied"; setTimeout(()=>{ label.textContent="Copy recap"; },1800); }
+        }
+      });
+    }
     const dateStr=data.generated?new Date(data.generated+"T12:00:00").toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"}):"";
-    const W0=mapState.zoomed?680:390;
+    const W0=desk?760:(mapState.zoomed?680:390);
+    if(desk){ renderMapDesk(); return; }
     app.innerHTML=headerBar()+`
       <header style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:16px 20px 12px">
         <div><p style="margin:0;font-family:'IM Fell English SC',Georgia,serif;letter-spacing:.08em;color:#a9b0b6;font-size:14px">The Age of Banners · Year One</p>
@@ -1036,6 +1264,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
     app.innerHTML=`<div class="pad">
       <button class="back dm-back">${svg('back',{w:18,h:18,sw:2})} Account</button>
       <div class="topbar"><div><p class="eyebrow gold">Dungeon Master</p><h2>Compose a summons</h2></div></div>
+      <div class="dk-cols compose-cols"><div class="dk-main">
       <div class="card">
         <label>One-shot (optional)</label>
         <select id="co-adv"><option value="">— none —</option>
@@ -1060,7 +1289,18 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
 
         <div style="margin-top:16px"><button class="primary" id="co-go">Send summons</button></div>
         <div id="co-msg"></div>
-      </div></div>`;
+      </div></div>
+      <aside class="dk-side dk-only cp-side" aria-label="Preview">
+        <p class="cp-hint">What <span id="cp-who">each player</span> opens</p>
+        <article class="parchment">
+          <div class="wax" aria-hidden="true">${svg('lantern',{w:24,h:24,vb:'0 0 28 28',stroke:'#f3d9b1',sw:1.8})}</div>
+          <p class="from">From <span id="cp-from"></span></p>
+          <h2 id="cp-subj"></h2>
+          <div class="body-text" id="cp-body"></div>
+          <div class="pq" id="cp-q" hidden><p class="lbl">A question for you</p><p class="question" id="cp-qt"></p></div>
+        </article>
+        <p class="cp-sum" id="cp-sum"></p>
+      </aside></div></div>`;
 
     const advSel=document.getElementById("co-adv"), signupWrap=document.getElementById("co-signup-wrap");
     advSel.onchange=()=>{ signupWrap.style.display = advSel.value?"flex":"none"; };
@@ -1075,8 +1315,27 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
         checked.map(c=>`<div class="qrow"><div class="qn">${esc(c.dataset.name)}</div>
           <input type="text" class="co-q" data-for="${c.value}" placeholder="What do you owe, and to whom?"></div>`).join(""):"";
     }
-    Array.from(app.querySelectorAll(".co-r")).forEach(c=>c.onchange=renderQuestions);
+    Array.from(app.querySelectorAll(".co-r")).forEach(c=>c.onchange=()=>{ renderQuestions(); preview(); });
     renderQuestions();
+
+    /* laptop: live parchment preview beside the form */
+    const val=id=>{ const e=document.getElementById(id); return e?e.value.trim():""; };
+    function preview(){
+      const box=document.getElementById("cp-subj"); if(!box) return;
+      document.getElementById("cp-from").textContent=val("co-sender")||"The Order of the Dawn Lantern";
+      box.textContent=val("co-subject")||"Your subject";
+      document.getElementById("cp-body").textContent=val("co-body")||"The Order writes…";
+      const first=app.querySelector(".co-r:checked"), qEl=first?app.querySelector(`.co-q[data-for="${first.value}"]`):null, q=qEl?qEl.value.trim():"";
+      document.getElementById("cp-who").textContent=first?first.dataset.name:"each player";
+      document.getElementById("cp-q").hidden=!q; document.getElementById("cp-qt").textContent=q;
+      const n=app.querySelectorAll(".co-r:checked").length, later=document.getElementById("co-later").checked;
+      const advOpt=advSel.value?advSel.options[advSel.selectedIndex].text:"";
+      const su=advSel.value&&document.getElementById("co-signup").checked;
+      document.getElementById("cp-sum").textContent="Goes to "+n+(n===1?" player":" players")+", "+(later?"at the time you set":"right away")+(su?", and signs them up for "+advOpt.replace(/^#\d+\s*/,"").replace(/\s*\([^)]*\)$/,"")+".":".");
+    }
+    const formCard=app.querySelector(".compose-cols .card");
+    formCard.addEventListener("input",preview); formCard.addEventListener("change",preview);
+    preview();
 
     document.getElementById("co-go").onclick=async()=>{
       const go=document.getElementById("co-go"), msg=document.getElementById("co-msg");
