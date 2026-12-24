@@ -139,6 +139,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 .rsvp button.on[data-v=yes]{background:var(--good);border-color:var(--good);color:#fff}
 .rsvp button.on[data-v=maybe]{background:var(--maybe);border-color:var(--maybe);color:#fff}
 .rsvp button.on[data-v=no]{background:var(--bad);border-color:var(--bad);color:#fff}
+.hero-panel{padding-top:12px}
+.hero-panel .hero-actions{display:flex;gap:8px;margin-top:8px}
+.hero-panel .hero-actions button{flex:1}
+.hero-level-note{font-size:13px;color:var(--muted);margin:6px 4px 0}
 .go-row{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:500}
 
 /* ---- post list ---- */
@@ -563,10 +567,12 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
     const scheduled=announced.filter(a=>a.scheduled_at).sort((a,b)=>new Date(a.scheduled_at)-new Date(b.scheduled_at));
     const next=scheduled[0]||announced[0]||null;
 
-    let call=null, signup=null, deepLetter=null;
+    let call=null, signup=null, deepLetter=null, heroes=[];
     if(next){
       call=(await sb.from("adventure_calls").select("cold_open,released_at").eq("adventure_id",next.id).maybeSingle()).data;
       signup=(await sb.from("signups").select("rsvp,character_id").eq("adventure_id",next.id).eq("player_id",me.id).maybeSingle()).data;
+      if(signup) heroes=(await sb.from("characters").select("id,name,class,level")
+        .eq("owner_id",me.id).eq("status","active").order("name")).data||[];
       deepLetter=L.find(l=>l.adventure_id===next.id)||null;
     }
     if(!deepLetter) deepLetter=L[0]||null;
@@ -598,7 +604,8 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
       const rsvpHtml=(signup)?`<div>
         <p class="ask">Will you answer?</p>
         <div class="rsvp" data-adv="${next.id}">${["yes","maybe","no"].map(v=>`<button data-v="${v}" class="${signup.rsvp===v?"on":""}">${v==="yes"?"I'm in":v==="maybe"?"Maybe":"Can't"}</button>`).join("")}</div>
-        <div class="ok" id="h-rsvp-msg" style="margin-top:6px"></div></div>`:"";
+        ${heroPanelHtml(heroes,signup.character_id,next.level,signup.rsvp==="yes"||signup.rsvp==="maybe")}
+        <div data-rsvp-msg class="ok" style="margin-top:6px" role="status"></div></div>`:"";
       const read=deepLetter?`<a class="go-row" data-letter="${deepLetter.id}"><span>Read the full summons</span>${svg('arrow',{w:18,h:18,sw:2})}</a>`:"";
       nextCard=`<section class="next-card" aria-label="Next summons">
         <div class="next-hd">
@@ -673,7 +680,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
         ${mapDoor}
       </section>
       </div></div>`;
-    wireHearthRsvp(next);
+    wireHearthRsvp(next,signup,heroes);
   }
   function rosterHtml(rows){
     const lab={yes:"In",maybe:"Maybe",no:"Can't",pending:"Waiting"};
@@ -685,15 +692,99 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
       <h3 style="margin:0;font-family:var(--font-sc);letter-spacing:.06em;font-size:15px;color:var(--muted)">Who has answered</h3>
       <span class="muted" style="font-size:13px">Only you see this</span></div>${body}</div>`;
   }
-  function wireHearthRsvp(next){
+  function wireHearthRsvp(next,signup,heroes){
     const box=app.querySelector(".rsvp[data-adv]"); if(!box||!next) return;
+    wireRsvpControls(box,next.id,signup,heroes,next.level);
+  }
+  function heroPanelHtml(heroes,selectedId,adventureLevel,visible){
+    const options=heroes.map(c=>`<option value="${c.id}" ${selectedId===c.id?"selected":""}>${esc(c.name)} (${esc(c.class)}${c.level!=null?" · Level "+c.level:""})</option>`).join("");
+    const chosen=heroes.find(c=>c.id===selectedId);
+    const levelNote=chosen&&chosen.level!=null&&adventureLevel!=null&&chosen.level!==adventureLevel
+      ?`This one-shot is level ${adventureLevel}; ${esc(chosen.name)} is level ${chosen.level}.`:"";
+    return `<div data-hero-panel class="hero-panel ${visible?"":"hidden"}">
+      <label for="hero-choice">Which hero answers?</label>
+      <select data-hero-select id="hero-choice"><option value="">Decide later</option>${options}</select>
+      <p data-hero-level class="hero-level-note ${levelNote?"":"hidden"}">${levelNote}</p>
+      <div class="hero-actions"><button type="button" class="ghost" data-add-hero>Add a new hero</button></div>
+      <div data-hero-form class="hidden">
+        <label for="new-hero-name">Hero name</label><input id="new-hero-name" type="text" autocomplete="off">
+        <label for="new-hero-class">Class</label><input id="new-hero-class" type="text" autocomplete="off">
+        <div class="hero-actions"><button type="button" class="primary" data-save-hero>Save hero</button>
+          <button type="button" class="ghost" data-cancel-hero>Cancel</button></div>
+      </div>
+    </div>`;
+  }
+  function wireRsvpControls(box,adventureId,signup,heroes,adventureLevel){
+    const parent=box.parentElement, panel=parent.querySelector("[data-hero-panel]");
+    if(!panel||!signup) return;
+    const activeCharacter=heroes.some(c=>c.id===signup.character_id)?signup.character_id:null;
+    const state={rsvp:signup.rsvp,characterId:activeCharacter,heroes:heroes.slice()};
+    const select=panel.querySelector("[data-hero-select]"), note=panel.querySelector("[data-hero-level]");
+    const msg=parent.querySelector("[data-rsvp-msg]"), form=panel.querySelector("[data-hero-form]");
+    const nameInput=panel.querySelector("#new-hero-name"), classInput=panel.querySelector("#new-hero-class");
+    const saveButton=panel.querySelector("[data-save-hero]");
+    const setMessage=(text,bad)=>{ msg.className=bad?"err":"ok"; msg.textContent=text; };
+    const refreshLevelNote=id=>{
+      const hero=state.heroes.find(c=>c.id===id);
+      const text=hero&&hero.level!=null&&adventureLevel!=null&&hero.level!==adventureLevel
+        ?`This one-shot is level ${adventureLevel}; ${hero.name} is level ${hero.level}.`:"";
+      note.textContent=text; note.classList.toggle("hidden",!text);
+    };
+    const refreshOptions=selectedId=>{
+      select.innerHTML='<option value="">Decide later</option>'+state.heroes.map(c=>
+        `<option value="${c.id}">${esc(c.name)} (${esc(c.class)}${c.level!=null?" · Level "+c.level:""})</option>`).join("");
+      select.value=selectedId||"";
+      refreshLevelNote(select.value);
+    };
+    const persist=async(rsvp,characterId)=>{
+      const {error}=await sb.rpc("set_rsvp",{p_adventure:adventureId,p_rsvp:rsvp,p_character:characterId});
+      if(error){ setMessage(error.message,true); return false; }
+      state.rsvp=rsvp; state.characterId=characterId;
+      select.value=characterId||"";
+      refreshLevelNote(select.value);
+      Array.from(box.querySelectorAll("button")).forEach(b=>b.classList.toggle("on",b.dataset.v===rsvp));
+      panel.classList.toggle("hidden",rsvp!=="yes"&&rsvp!=="maybe");
+      if(rsvp==="no") refreshOptions(null);
+      setMessage("Noted ✓",false);
+      return true;
+    };
     Array.from(box.querySelectorAll("button")).forEach(btn=>btn.onclick=async()=>{
-      const msg=document.getElementById("h-rsvp-msg");
-      const { error }=await sb.rpc("set_rsvp",{p_adventure:next.id,p_rsvp:btn.dataset.v,p_character:null});
-      if(error){ if(msg){msg.className="err";msg.textContent=error.message;} return; }
-      Array.from(box.querySelectorAll("button")).forEach(b=>b.classList.toggle("on",b===btn));
-      if(msg){ msg.className="ok"; msg.textContent="Noted ✓"; }
+      const characterId=btn.dataset.v==="no"?null:(select.value||state.characterId||null);
+      const buttons=Array.from(box.querySelectorAll("button"));
+      buttons.forEach(b=>b.disabled=true);
+      await persist(btn.dataset.v,characterId);
+      buttons.forEach(b=>b.disabled=false);
     });
+    select.onchange=async()=>{
+      const selectedId=select.value||null;
+      select.disabled=true;
+      const saved=await persist(state.rsvp,selectedId);
+      if(!saved) refreshOptions(state.characterId);
+      select.disabled=false;
+    };
+    panel.querySelector("[data-add-hero]").onclick=()=>{
+      form.classList.remove("hidden");
+      nameInput.focus();
+    };
+    panel.querySelector("[data-cancel-hero]").onclick=()=>{
+      form.classList.add("hidden"); nameInput.value=""; classInput.value="";
+    };
+    saveButton.onclick=async()=>{
+      const name=nameInput.value.trim(), className=classInput.value.trim();
+      if(!name||!className){ setMessage("Enter the hero's name and class.",true); return; }
+      saveButton.disabled=true;
+      const {data:hero,error}=await sb.from("characters").insert({
+        owner_id:me.id,name,class:className
+      }).select("id,name,class,level").single();
+      saveButton.disabled=false;
+      if(error){ setMessage(error.message,true); return; }
+      state.heroes.push(hero); state.heroes.sort((a,b)=>a.name.localeCompare(b.name));
+      refreshOptions(state.characterId);
+      form.classList.add("hidden"); nameInput.value=""; classInput.value="";
+      const saved=await persist(state.rsvp,hero.id);
+      if(!saved){ refreshOptions(state.characterId); setMessage("Hero saved, but the choice wasn't saved. "+msg.textContent,true); }
+    };
+    refreshLevelNote(select.value);
   }
 
   /* ---------- auth / welcome ---------- */
@@ -825,9 +916,8 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
       <div class="advmini"><span class="n">${esc(String(adv.number))}</span>
         <div><div class="t">${esc(adv.title)}</div><div class="s">${esc(fmtDate(adv.scheduled_at)||"")}${adv.level!=null?" · Level "+adv.level:""}</div></div></div>
       <div class="rsvp" id="rsvp" style="margin-top:14px">${["yes","maybe","no"].map(v=>`<button data-v="${v}" class="${signup.rsvp===v?"on":""}">${v==="yes"?"I'm in":v==="maybe"?"Maybe":"Can't"}</button>`).join("")}</div>
-      ${chars.length?`<label for="pc">Which hero answers?</label><select id="pc"><option value="">— choose —</option>
-        ${chars.map(c=>`<option value="${c.id}" ${signup.character_id===c.id?"selected":""}>${esc(c.name)} (${esc(c.class)} ${c.level})</option>`).join("")}</select>`:""}
-      <div id="rsvp-msg"></div></div>`:"";
+      ${heroPanelHtml(chars,signup.character_id,adv.level,signup.rsvp==="yes"||signup.rsvp==="maybe")}
+      <div data-rsvp-msg class="ok" role="status"></div></div>`:"";
 
     const qBlock = l.question?`<div class="pq"><p class="lbl">A question for you</p><p class="question">${esc(l.question)}</p></div>`:"";
     const replyLabel = l.question?"Write back, in character":"Write back";
@@ -873,19 +963,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
     };
 
     const rsvp=document.getElementById("rsvp");
-    if(rsvp){
-      Array.from(rsvp.querySelectorAll("button")).forEach(btn=>btn.onclick=async()=>{
-        const pcEl=document.getElementById("pc"), pc=pcEl?pcEl.value||null:null, msg=document.getElementById("rsvp-msg");
-        const { error }=await sb.rpc("set_rsvp",{p_adventure:l.adventure_id,p_rsvp:btn.dataset.v,p_character:pc});
-        if(error){ msg.innerHTML=`<span class="err">${esc(error.message)}</span>`; return; }
-        Array.from(rsvp.querySelectorAll("button")).forEach(b=>b.classList.toggle("on",b===btn));
-        msg.innerHTML='<span class="ok">Noted ✓</span>';
-      });
-      const pcEl=document.getElementById("pc");
-      if(pcEl) pcEl.onchange=async()=>{ const on=rsvp.querySelector("button.on"); if(!on) return;
-        await sb.rpc("set_rsvp",{p_adventure:l.adventure_id,p_rsvp:on.dataset.v,p_character:pcEl.value||null});
-        document.getElementById("rsvp-msg").innerHTML='<span class="ok">Noted ✓</span>'; };
-    }
+    if(rsvp) wireRsvpControls(rsvp,l.adventure_id,signup,chars,adv.level);
     function flash(m,bad){ const r=document.getElementById("reply-go"); const t=r.innerHTML;
       r.textContent=m; r.style.background=bad?"var(--wax)":""; setTimeout(()=>{ r.innerHTML=t; r.style.background=""; },1600); }
   }
@@ -1399,7 +1477,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(16,20,2
     const roster=(await sb.from("signups").select("rsvp,attended,player_id,character_id,profiles(display_name),characters(name,class)").eq("adventure_id",id)).data||[];
 
     const rosterHtml = roster.length?`<table class="roster"><tbody>${roster.map(r=>{
-      const nm=r.profiles?r.profiles.display_name:"—", pc=r.characters?`${r.characters.name} (${r.characters.class})`:"—";
+      const nm=r.profiles?r.profiles.display_name:"—", pc=r.characters?`${r.characters.name} (${r.characters.class})`:"Not chosen yet";
       return `<tr><td>${esc(nm)}</td><td class="r-${r.rsvp}">${esc(r.rsvp)}</td><td class="muted">${esc(pc)}</td></tr>`;
     }).join("")}</tbody></table>`:'<p class="muted">No signups yet. They\'re added when you send a summons linked to this one-shot.</p>';
 

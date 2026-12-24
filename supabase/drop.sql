@@ -12,3 +12,5 @@ drop function if exists claim_invite();
 drop function if exists claim_invite(text, text);
 drop function if exists open_letter(uuid);
 drop function if exists set_rsvp(uuid, text, uuid);
+drop function if exists reveal_adventure_characters();
+drop function if exists protect_character_reveal();
